@@ -34,7 +34,7 @@ Open http://localhost:3000 and API docs at http://localhost:8000/docs.
 
 ```powershell
 Copy-Item .env.example .env
-py -3.10 -m venv backend\.venv
+py -3.12 -m venv backend\.venv
 backend\.venv\Scripts\python -m pip install -r backend\requirements.txt
 Push-Location backend; .\.venv\Scripts\alembic upgrade head; .\.venv\Scripts\uvicorn app.main:app --reload; Pop-Location
 Push-Location frontend; pnpm install; pnpm dev; Pop-Location
@@ -45,8 +45,8 @@ For local SQLite development, set `DATABASE_URL=sqlite+aiosqlite:///./skysense.d
 ## Verification
 
 ```powershell
-Push-Location backend; .\.venv\Scripts\python -m pytest -q; .\.venv\Scripts\ruff check .; Pop-Location
-Push-Location frontend; pnpm test; pnpm lint; pnpm typecheck; pnpm build; Pop-Location
+Push-Location backend; .\.venv\Scripts\python -m pytest -q --cov=app --cov-fail-under=70; .\.venv\Scripts\ruff check .; Pop-Location
+Push-Location frontend; pnpm exec vitest run --coverage; pnpm lint; pnpm typecheck; pnpm build; Pop-Location
 docker compose config
 ```
 
@@ -75,6 +75,8 @@ flowchart LR
 ```
 
 Detailed design, API, security, testing, deployment, assessment mapping, and demo instructions are in [`docs/`](docs/).
+
+Start with the evidence-backed [system audit](docs/SYSTEM_AUDIT.md), [feature matrix](docs/FEATURE_VERIFICATION_MATRIX.md), [regression report](docs/REGRESSION_TEST_REPORT.md), [API report](docs/API_VERIFICATION_REPORT.md), and [AI evaluation](docs/AI_EVALUATION_REPORT.md).
 
 ## Known limits
 

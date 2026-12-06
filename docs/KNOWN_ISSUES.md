@@ -1,10 +1,14 @@
 # Known issues
 
-- PDF/XLSX output generation is functional; broader visual and large-range fixture coverage remains desirable.
+- PDF/XLSX output generation is validated structurally and through live downloads; broader visual and large-range fixture coverage remains desirable.
 - Automated visual-regression baselines and a full assistive-technology matrix are not yet part of CI; keyboard, reduced-motion, responsive and semantic states are implemented for manual review.
 - Redis is provisioned but response caching and distributed rate limiting are not wired.
+- Authentication is an API foundation; there is no account sign-in/registration UI, refresh-token revocation, or account-deletion flow.
+- The Copilot is deterministic and weather-grounded; no LLM tool calling, memory, or agent orchestration is implemented.
+- Favorites have a model/migration but no supported API or UI.
+- Record updates do not yet use optimistic concurrency/version tokens.
 - Reverse geocoding labels raw coordinates because Open-Meteo does not expose a public reverse-geocoding endpoint.
 - Notification delivery, background workers, favorites UI, account deletion UI and multi-destination comparison remain beyond the verified assessment-critical flow.
 - The procedural globe intentionally uses a stylized graticule rather than licensed satellite textures; exact coordinates and a 2D OpenStreetMap fallback preserve location utility.
-- PWA offline mode caches the application shell, not authenticated API responses; stale weather is never labeled live.
+- PWA offline mode caches the application shell, not authenticated API responses; stale weather is never labeled live. Cache activation is versioned and immediate after the audit.
 

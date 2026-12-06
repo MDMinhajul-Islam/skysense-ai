@@ -2,13 +2,13 @@
 
 | Area | State | Required before commercial launch |
 |---|---|---|
-| Core assessment flow | Implemented and locally verified | Expand test depth and complete remote CI |
+| Core assessment flow | Implemented and locally verified | Complete remote CI and add multi-engine E2E |
 | Weather licensing | Evaluation configuration | Purchase/approve commercial plan or self-hosting |
-| Security | Baseline controls | Independent review, pentest, secret rotation, abuse controls |
+| Security | Hardened baseline; dependency audits clean | Independent review, pentest, secret rotation, proxy/WAF and distributed abuse controls |
 | Operations | Containerized | Managed DB/Redis, monitoring, paging, runbooks, SLOs |
 | Data protection | Minimal schema | Legal privacy review, retention and deletion audit |
 | Backups | Procedure documented | Automate and restore-test |
 | Legal | Draft templates | Counsel approval and jurisdiction-specific terms |
 
-The local assessment verification gate passes. GitHub publication/remote CI, provider licensing, security review and operational controls remain before submission or commercial launch. SkySense is not represented as commercially certified.
+The local assessment verification gate passes. GitHub remote CI, provider licensing, security review, cross-browser/accessibility automation and operational controls remain before commercial launch. SkySense is not represented as commercially certified.
 

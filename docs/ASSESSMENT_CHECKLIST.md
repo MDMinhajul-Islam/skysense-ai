@@ -13,5 +13,8 @@
 | Authentication | Implemented foundation | Register/login/profile + owner isolation |
 | AI fallback | Implemented | Grounded deterministic Copilot |
 | About/developer/disclaimer | Implemented | About page and global shell |
-| Automated verification | Passed | 4 backend tests; Ruff, ESLint, TypeScript, Next build and Docker image builds passed |
+| Automated verification | Passed | 20 backend tests/75.40%; 15 frontend tests/62.74%; lint, type, build, dependency and container gates passed |
+| Worldwide weather | Passed | Representative cities/coordinates across inhabited continents plus Arctic and Antarctic |
+| Security hardening | Passed baseline | Bounds, safe exports, UUID guests, JWT issuer, headers, body limit, production-secret validation |
+| LLM/agent features | Not claimed | Deterministic weather-grounded fallback only |
 
