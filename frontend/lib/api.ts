@@ -1,0 +1,27 @@
+import type { Location, Weather, WeatherRecord } from "./types";
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+
+export function guestId(): string {
+  if (typeof window === "undefined") return "server-guest";
+  let id = localStorage.getItem("skysense_guest_id");
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem("skysense_guest_id", id); }
+  return id;
+}
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = typeof window !== "undefined" ? localStorage.getItem("skysense_token") : null;
+  const response = await fetch(`${API}${path}`, { ...init, headers: { "Content-Type": "application/json", "X-Guest-ID": guestId(), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init?.headers } });
+  if (!response.ok) { const error = await response.json().catch(() => ({})); throw new Error(error.detail ?? `Request failed (${response.status})`); }
+  return response.status === 204 ? (undefined as T) : response.json();
+}
+export const api = {
+  search: (q: string) => request<Location[]>(`/locations/search?q=${encodeURIComponent(q)}`),
+  forecast: (location: Location, days = 7) => request<Weather>(`/weather/forecast?latitude=${location.latitude}&longitude=${location.longitude}&days=${days}`),
+  airQuality: (location: Location) => request<Weather>(`/weather/air-quality?latitude=${location.latitude}&longitude=${location.longitude}`),
+  records: () => request<{items: WeatherRecord[]; total: number}>("/records"),
+  createRecord: (body: {location: Location; start_date: string; end_date: string; title?: string}) => request<WeatherRecord>("/records", {method:"POST", body: JSON.stringify(body)}),
+  updateRecord: (id: string, body: object) => request<WeatherRecord>(`/records/${id}`, {method:"PUT", body:JSON.stringify(body)}),
+  deleteRecord: (id: string) => request<void>(`/records/${id}`, {method:"DELETE"}),
+  copilot: (question: string, location: Location) => request<{answer:string; mode:string; limitations:string}>("/assistant", {method:"POST", body:JSON.stringify({question, location})}),
+  exportUrl: (id: string, format: string) => `${API}/records/${id}/export?format=${format}`,
+};
+

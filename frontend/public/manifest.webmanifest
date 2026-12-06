@@ -1,0 +1,13 @@
+{
+  "name": "SkySense AI",
+  "short_name": "SkySense",
+  "description": "Weather intelligence for smarter decisions",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08131d",
+  "theme_color": "#126bff",
+  "icons": [
+    {"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
+
