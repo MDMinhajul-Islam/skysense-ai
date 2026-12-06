@@ -11,11 +11,12 @@ The product is suitable for assessment demonstration and continued engineering. 
 
 ## Evidence summary
 
-- Backend: 20 tests passed; Ruff clean; 75.40% statement coverage in Python 3.12 production image.
+- Backend: 24 tests passed against real PostgreSQL; Ruff clean; 75.20% statement coverage in the Python 3.12 production image.
 - Frontend: 15 tests passed; ESLint clean; strict TypeScript clean; 62.74% statement coverage; Next.js production build generated 11 application routes plus not-found.
 - Supply chain: `pnpm audit --prod` and Python 3.12 `pip-audit` both reported no known vulnerabilities after remediation.
 - Containers: PostgreSQL and Redis healthy; Alembic applied; backend healthy; frontend served HTTP 200 after the runtime-entrypoint fix.
-- Persistence: a live Open-Meteo-backed record survived a backend restart, was updated, exported in six formats, deleted, and then returned 404.
+- Redis: readiness reported connected; the same provider request changed from uncached to cached; cache and distributed fixed-window rate-limit keys were observed.
+- Persistence: a live Open-Meteo-backed record survived a backend restart. A disposable real PostgreSQL database completed Alembic upgrade → downgrade → upgrade and finished at revision `0001` with four public tables.
 - Global weather: geocoding and forecasts succeeded for Dhaka, New York, São Paulo, Reykjavík, Nairobi, Dubai, Tokyo, Singapore, Sydney, Longyearbyen, and McMurdo coordinates.
 - Browser: eight routes were checked at desktop/tablet/mobile breakpoints; worldwide search and deterministic Copilot response worked; no JavaScript errors were recorded. Firefox/WebKit and screen-reader automation were not available in this run.
 
@@ -26,7 +27,7 @@ The product is suitable for assessment demonstration and continued engineering. 
 | Provider | Retries included non-retryable 4xx and could expose raw request URLs | Retry only transport/429/5xx failures, add bounded backoff, sanitize errors |
 | Dates | A range crossing archive and recent data used one incompatible endpoint | Split, fetch concurrently, merge daily fields, preserve truthful combined provenance |
 | API | Coordinate bounds and several provider-failure paths were inconsistent | Bounded latitude/longitude and consistent 422/502 mapping |
-| Exports | XML escaping, missing-array handling, filename safety, and spreadsheet formulas were incomplete | Escape XML, tolerate sparse fields, sanitize filenames, neutralize formula prefixes |
+| Exports | XML lacked weather values; spreadsheet protection could strip numeric minus signs; Unicode filenames were incomplete | Emit typed weather measurements in XML, preserve numeric types/signs, protect only formula-like strings, and send ASCII plus RFC 5987 UTF-8 filenames |
 | Frontend | Record downloads omitted guest/auth headers | Fetch protected blobs through the API client and download with server filenames |
 | Units | Imperial mode converted temperatures but not wind or analytics/planner values | Centralized temperature/wind conversion and applied it across product views |
 | Mobile | Menu button toggled an invisible desktop sidebar | Added an explicit mobile drawer/backdrop state and close behavior |
@@ -36,16 +37,22 @@ The product is suitable for assessment demonstration and continued engineering. 
 | Security | Default production secret, wildcard CORS, weak guest IDs, and JWT issuer checks were inadequate | Production config validation, UUID guest IDs, issuer/issued-at claims, headers and body limit |
 | Dependencies | Backend audit initially reported 75 advisories | Upgraded vulnerable packages and replaced `python-jose`/ECDSA with PyJWT crypto; final audit zero |
 | CI | Frontend tests and coverage threshold were absent | Add Vitest coverage and a 70% backend coverage gate |
+| Redis | Provisioned service was unused | Add provider response caching, distributed fixed-window rate limiting, cache provenance, and readiness checks |
+| Recommendations | Activity scoring reused one generic threshold set | Add explicit walking, running, cycling and hiking profiles with a general fallback |
 
 ## Capability truth table
 
-- Complete: live/recent/historical weather, worldwide search, air quality, records CRUD, six exports, guest isolation, account API foundation, responsive product views, activity scoring, deterministic Copilot, 3D globe with 2D fallback, Docker/CI.
+- Complete: live/recent/historical weather, worldwide search, air quality, records CRUD, six exports, guest isolation, account API foundation, responsive product views, activity-specific scoring, deterministic Copilot, Redis cache/rate-limit integration, 3D globe with 2D fallback, Docker/CI configuration.
 - Partial: authentication has API/JWT support but no end-user sign-in UI; PWA is an offline shell, not offline weather; browser verification used the available Chromium-based in-app browser only.
-- Not implemented: LLM tool calling, autonomous agents, conversation persistence, Redis caching/rate limiting, favorites API/UI, push notification delivery, optimistic concurrency, automated visual regression, production observability/backups.
+- Not implemented: LLM tool calling, autonomous agents, conversation persistence, favorites API/UI, push notification delivery, background workers, account deletion UI/API, multi-destination comparison, optimistic concurrency, automated visual regression, production observability/backups.
+
+## Independent finding disposition
+
+All 14 supplied findings were reconciled against source and execution evidence. Confirmed assessment blockers were corrected: type-aware spreadsheet protection, signed-number preservation in all exports, meaningful XML measurements, Unicode-safe downloads, stricter server-side location validation, structured update refresh failures, Redis integration, activity-specific profiles, PostgreSQL migration/restart verification, and expanded tests/CI. The remaining product gaps are recorded without inflation: Copilot is deterministic rather than LLM-powered; account endpoints have no complete frontend account workflow; notification delivery, workers, favorites, deletion UI, and multi-destination comparison are not implemented. Published GitHub Actions execution is recorded separately after the hardened commit is pushed.
 
 ## Residual risk priorities
 
-1. Add reverse-proxy/WAF body enforcement and distributed rate limiting; the application limit relies on `Content-Length`.
+1. Add reverse-proxy/WAF body enforcement and a more advanced abuse strategy; the application now has a Redis fixed-window limiter but the body limit still relies on `Content-Length`.
 2. Add refresh-token/session revocation and account deletion/sign-in UI before public accounts.
 3. Add Playwright Chromium/Firefox/WebKit, axe, reduced-motion, keyboard, and visual baselines to CI.
 4. Add managed PostgreSQL backups with tested restore, metrics/traces/log redaction, alerting, and SLOs.

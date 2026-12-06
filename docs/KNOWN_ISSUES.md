@@ -1,8 +1,8 @@
 # Known issues
 
-- PDF/XLSX output generation is validated structurally and through live downloads; broader visual and large-range fixture coverage remains desirable.
+- PDF/XLSX output generation is validated structurally, including signed numeric values; broader visual and large-range fixture coverage remains desirable.
 - Automated visual-regression baselines and a full assistive-technology matrix are not yet part of CI; keyboard, reduced-motion, responsive and semantic states are implemented for manual review.
-- Redis is provisioned but response caching and distributed rate limiting are not wired.
+- Redis now provides response caching and fixed-window distributed rate limiting. The fixed-window algorithm can allow boundary bursts; production edge/WAF limits and load testing remain necessary.
 - Authentication is an API foundation; there is no account sign-in/registration UI, refresh-token revocation, or account-deletion flow.
 - The Copilot is deterministic and weather-grounded; no LLM tool calling, memory, or agent orchestration is implemented.
 - Favorites have a model/migration but no supported API or UI.

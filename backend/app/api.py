@@ -2,8 +2,10 @@ import csv
 import io
 import json
 import re
+import unicodedata
 from datetime import date, datetime
 from typing import Annotated, Literal
+from urllib.parse import quote
 from uuid import UUID
 from xml.sax.saxutils import escape, quoteattr
 
@@ -15,6 +17,7 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.redis_client import redis_configured, redis_ping
 from app.core.security import create_access_token, hash_password, verify_password
 from app.dependencies import current_user, identity
 from app.models import User, WeatherRecord
@@ -43,8 +46,20 @@ def _provider_http_error(exc: WeatherProviderError) -> HTTPException:
 
 
 def _safe_filename(value: str) -> str:
-    clean = re.sub(r"[^a-z0-9._-]+", "-", value.lower()).strip("-.")[:80]
+    normalized = unicodedata.normalize("NFKC", value)
+    clean = "".join(
+        character
+        for character in normalized
+        if not unicodedata.category(character).startswith("C") and character not in '<>:"/\\|?*'
+    )
+    clean = re.sub(r"\s+", "-", clean).replace("..", "-").strip("-.")[:80]
     return clean or "weather"
+
+
+def _content_disposition(filename: str) -> str:
+    ascii_name = unicodedata.normalize("NFKD", filename).encode("ascii", "ignore").decode()
+    ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "-", ascii_name).strip("-.") or "weather-export"
+    return f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename, safe='')}"
 
 
 def _daily_value(daily: dict, field: str, index: int) -> object:
@@ -52,9 +67,17 @@ def _daily_value(daily: dict, field: str, index: int) -> object:
     return values[index] if isinstance(values, list) and index < len(values) else ""
 
 
-def _safe_spreadsheet_cell(value: object) -> str:
+def _safe_spreadsheet_cell(value: object) -> object:
+    if value is None:
+        return ""
+    if isinstance(value, bool | int | float):
+        return value
     text = str(value)
     return f"'{text}" if text.lstrip().startswith(("=", "+", "-", "@")) else text
+
+
+def _download_headers(filename: str) -> dict[str, str]:
+    return {"Content-Disposition": _content_disposition(filename)}
 
 
 @router.get("/health", tags=["system"])
@@ -65,7 +88,13 @@ async def health() -> dict[str, str]:
 @router.get("/readiness", tags=["system"])
 async def readiness(db: AsyncSession = Depends(get_db)) -> dict[str, str]:
     await db.execute(select(1))
-    return {"status": "ready", "database": "connected"}
+    if redis_configured() and not await redis_ping():
+        raise HTTPException(status_code=503, detail="Redis is unavailable")
+    return {
+        "status": "ready",
+        "database": "connected",
+        "redis": "connected" if redis_configured() else "disabled",
+    }
 
 
 @router.get("/locations/search", response_model=list[Location], tags=["weather"])
@@ -256,7 +285,8 @@ async def export_record(
     payload = RecordRead.model_validate(record).model_dump(mode="json")
     filename = f"skysense-{_safe_filename(record.location_name)}-{record.start_date}"
     if format == "json":
-        return Response(json.dumps(payload, indent=2), media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{filename}.json"'})
+        export_name = f"{filename}.json"
+        return Response(json.dumps(payload, indent=2, ensure_ascii=False), media_type="application/json", headers=_download_headers(export_name))
     daily = record.weather_data.get("daily", {})
     if format == "csv":
         output = io.StringIO()
@@ -265,7 +295,7 @@ async def export_record(
         writer.writeheader()
         for index in range(len(daily.get("time", []))):
             writer.writerow({field: _safe_spreadsheet_cell(_daily_value(daily, field, index)) for field in fields})
-        return Response(output.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}.csv"'})
+        return Response(output.getvalue(), media_type="text/csv", headers=_download_headers(f"{filename}.csv"))
     if format == "xlsx":
         workbook = Workbook()
         sheet = workbook.active
@@ -284,11 +314,11 @@ async def export_record(
         return Response(
             output_bytes.getvalue(),
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="{filename}.xlsx"'},
+            headers=_download_headers(f"{filename}.xlsx"),
         )
     if format == "pdf":
         output_bytes = io.BytesIO()
-        pdf = canvas.Canvas(output_bytes, pagesize=A4)
+        pdf = canvas.Canvas(output_bytes, pagesize=A4, pageCompression=0)
         width, height = A4
         pdf.setTitle(record.title)
         pdf.setFont("Helvetica-Bold", 18)
@@ -318,16 +348,30 @@ async def export_record(
         return Response(
             output_bytes.getvalue(),
             media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="{filename}.pdf"'},
+            headers=_download_headers(f"{filename}.pdf"),
         )
     if format == "xml":
-        rows = "".join(f"<day><date>{escape(str(day))}</date></day>" for day in daily.get("time", []))
-        body = f'<?xml version="1.0"?><weather-record provider={quoteattr(record.provider)}>{rows}</weather-record>'
-        return Response(body, media_type="application/xml", headers={"Content-Disposition": f'attachment; filename="{filename}.xml"'})
+        units = record.weather_data.get("daily_units", {})
+        rows: list[str] = []
+        for index, day in enumerate(daily.get("time", [])):
+            measurements = "".join(
+                f"<measurement field={quoteattr(str(field))} unit={quoteattr(str(units.get(field, '')))}>"
+                f"{escape(str(_daily_value(daily, field, index)))}</measurement>"
+                for field in daily
+                if field != "time"
+            )
+            rows.append(f"<day><date>{escape(str(day))}</date>{measurements}</day>")
+        body = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            f"<weather-record provider={quoteattr(record.provider)} data-type={quoteattr(record.data_type)} "
+            f"location={quoteattr(record.location_name)} timezone={quoteattr(record.timezone)}>"
+            f"{''.join(rows)}</weather-record>"
+        )
+        return Response(body, media_type="application/xml", headers=_download_headers(f"{filename}.xml"))
     lines = [f"# {record.title}", "", f"- Location: {record.location_name}", f"- Period: {record.start_date} to {record.end_date}", f"- Provider: {record.provider}", "", "| Date | Min °C | Max °C | Precipitation mm |", "|---|---:|---:|---:|"]
     for i, day in enumerate(daily.get("time", [])):
         lines.append(f"| {day} | {_daily_value(daily, 'temperature_2m_min', i)} | {_daily_value(daily, 'temperature_2m_max', i)} | {_daily_value(daily, 'precipitation_sum', i)} |")
-    return Response("\n".join(lines), media_type="text/markdown", headers={"Content-Disposition": f'attachment; filename="{filename}.md"'})
+    return Response("\n".join(lines), media_type="text/markdown", headers=_download_headers(f"{filename}.md"))
 
 
 @router.post("/assistant", tags=["intelligence"])

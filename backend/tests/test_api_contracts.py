@@ -1,3 +1,4 @@
+import csv
 import io
 import json
 from datetime import date, timedelta
@@ -37,6 +38,24 @@ async def test_coordinate_and_query_validation(client):
         )
     ).status_code == 422
 
+    invalid_location = {
+        "location": {"name": "Dhaka\r\nInjected", "latitude": 23.81, "longitude": 90.41},
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-02",
+    }
+    assert (
+        await client.post("/api/v1/records", json=invalid_location, headers=guest_headers())
+    ).status_code == 422
+    invalid_location["location"] = {
+        "name": "Dhaka",
+        "latitude": 23.81,
+        "longitude": 90.41,
+        "timezone": "not a timezone",
+    }
+    assert (
+        await client.post("/api/v1/records", json=invalid_location, headers=guest_headers())
+    ).status_code == 422
+
 
 async def test_provider_failures_are_consistent(client, monkeypatch):
     async def unavailable(*_args, **_kwargs):
@@ -61,6 +80,30 @@ async def test_provider_failures_are_consistent(client, monkeypatch):
         "/api/v1/weather/historical?latitude=1&longitude=1&start_date=2026-01-01&end_date=2026-01-02"
     )
     assert response.status_code == 422
+
+async def test_update_provider_failure_is_structured(client, fake_provider, monkeypatch):
+    headers = guest_headers()
+    created = await client.post(
+        "/api/v1/records",
+        headers=headers,
+        json={
+            "location": {"name": "Dhaka", "latitude": 23.81, "longitude": 90.41},
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-02",
+        },
+    )
+
+    async def unavailable(*_args, **_kwargs):
+        raise WeatherProviderError("provider unavailable")
+
+    monkeypatch.setattr(provider, "historical", unavailable)
+    updated = await client.put(
+        f"/api/v1/records/{created.json()['id']}",
+        headers=headers,
+        json={"title": "Must fail cleanly"},
+    )
+    assert updated.status_code == 502
+    assert updated.json()["detail"] == "provider unavailable"
 
 
 async def test_registration_login_and_owner_profile(client):
@@ -100,7 +143,7 @@ async def test_complete_guest_crud_and_exports(client, fake_provider, weather_pa
     payload = {
         "title": "Audit range",
         "location": {
-            "name": "../../Dhaka\r\nInjected",
+            "name": "東京 São Paulo",
             "country_code": "BD",
             "latitude": 23.81,
             "longitude": 90.41,
@@ -142,14 +185,31 @@ async def test_complete_guest_crud_and_exports(client, fake_provider, weather_pa
         assert media_type in exported.headers["content-type"]
         disposition = exported.headers["content-disposition"]
         assert ".." not in disposition and "\r" not in disposition and "\n" not in disposition
+        assert "filename*=UTF-8''" in disposition
+        assert "%E6%9D%B1%E4%BA%AC" in disposition
         if export_format == "json":
-            assert json.loads(exported.content)["id"] == record_id
+            exported_json = json.loads(exported.content)
+            assert exported_json["id"] == record_id
+            assert exported_json["weather_data"]["daily"]["temperature_2m_min"][0] == -7.5
+        elif export_format == "csv":
+            row = next(csv.DictReader(io.StringIO(exported.text)))
+            assert row["temperature_2m_min"] == "-7.5"
         elif export_format == "xml":
-            ElementTree.fromstring(exported.content)
+            root = ElementTree.fromstring(exported.content)
+            minimum = root.find("./day/measurement[@field='temperature_2m_min']")
+            assert minimum is not None and minimum.text == "-7.5"
+            assert minimum.attrib["unit"] == "°C"
         elif export_format == "xlsx":
-            assert load_workbook(io.BytesIO(exported.content)).active.max_row == 3
+            sheet = load_workbook(io.BytesIO(exported.content)).active
+            assert sheet.max_row == 3
+            minimum_column = [cell.value for cell in sheet[1]].index("temperature_2m_min") + 1
+            assert sheet.cell(row=2, column=minimum_column).value == -7.5
+            assert sheet.cell(row=2, column=minimum_column).data_type == "n"
         elif export_format == "pdf":
             assert exported.content.startswith(b"%PDF")
+            assert b"-7.5" in exported.content
+        elif export_format == "md":
+            assert "| 2026-01-01 | -7.5 |" in exported.text
 
     deleted = await client.delete(f"/api/v1/records/{record_id}", headers=headers)
     assert deleted.status_code == 204
@@ -174,6 +234,19 @@ async def test_spreadsheet_exports_neutralize_formulas(client, fake_provider, we
     xlsx_export = await client.get(f"/api/v1/records/{record_id}/export?format=xlsx", headers=headers)
     sheet = load_workbook(io.BytesIO(xlsx_export.content)).active
     assert str(sheet.cell(row=2, column=2).value).startswith("'")
+
+
+async def test_rate_limit_returns_structured_429(client, monkeypatch):
+    import app.main as main_module
+
+    async def exhausted(*_args, **_kwargs):
+        return 121, 37
+
+    monkeypatch.setattr(main_module, "consume_rate_limit", exhausted)
+    response = await client.get("/api/v1/health")
+    assert response.status_code == 429
+    assert response.json()["detail"] == "Rate limit exceeded"
+    assert response.headers["retry-after"] == "37"
 
 
 async def test_request_size_limit(client):

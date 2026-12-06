@@ -7,8 +7,8 @@ Run date: 2026-12-07 (Asia/Dhaka)
 | Gate | Result |
 |---|---|
 | Backend Ruff | Pass, no findings |
-| Backend pytest | 20 passed |
-| Backend coverage | 75.40%; configured fail-under 70% |
+| Backend pytest | 24 passed against PostgreSQL 17 |
+| Backend coverage | 75.20%; configured fail-under 70% |
 | Frontend Vitest | 15 passed across 3 files |
 | Frontend coverage | 62.74% statements, 53.01% branches, 47.61% functions, 65.78% lines |
 | ESLint | Pass, zero warnings |
@@ -24,10 +24,22 @@ Run date: 2026-12-07 (Asia/Dhaka)
 - Consistent provider failure responses across weather, records, assistant, and activities.
 - Registration, login, duplicate email, wrong password, profile and JWT handling.
 - Complete isolated guest CRUD and every export format.
-- CSV/XLSX spreadsheet-formula neutralization and XML parsing.
+- Numeric negative-temperature preservation in JSON, CSV, XML, Markdown, XLSX and PDF.
+- Type-aware CSV/XLSX formula neutralization, numeric XLSX cell typing, meaningful XML measurements, and Unicode download filenames.
+- Unicode/control-character location validation and structured update provider failures.
+- Redis cache-hit provenance and distributed-limit 429 behavior.
 - Retry/backoff, non-retryable 403, invalid JSON, split historical merge and future-range rejection.
 - International duplicate-city results.
 - Recommendation risk bands, deterministic grounding, limitations, and injection-like prompt handling.
+- Activity-specific profile sensitivity for walking, running, cycling and hiking.
+
+## PostgreSQL and Redis integration
+
+- Compose readiness returned `database: connected` and `redis: connected`.
+- A disposable PostgreSQL database completed Alembic upgrade → downgrade → upgrade, reported revision `0001`, and contained four public tables before cleanup.
+- The complete 24-test backend suite then passed against a separate disposable PostgreSQL 17 database. The async test pool is explicitly disposed per event loop; this fixes a failure that SQLite could not expose.
+- A real persisted record remained retrievable after restarting the backend container and was then deleted.
+- A live provider forecast reported `cached: false` on its first request and `cached: true` on its second; Redis showed both response-cache and rate-limit keys.
 
 ## Browser regression matrix
 

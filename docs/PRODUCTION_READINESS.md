@@ -4,7 +4,7 @@
 |---|---|---|
 | Core assessment flow | Implemented and locally verified | Complete remote CI and add multi-engine E2E |
 | Weather licensing | Evaluation configuration | Purchase/approve commercial plan or self-hosting |
-| Security | Hardened baseline; dependency audits clean | Independent review, pentest, secret rotation, proxy/WAF and distributed abuse controls |
+| Security | Hardened baseline; dependency audits clean; Redis distributed limit | Independent review, pentest, secret rotation, proxy/WAF and load-tested abuse controls |
 | Operations | Containerized | Managed DB/Redis, monitoring, paging, runbooks, SLOs |
 | Data protection | Minimal schema | Legal privacy review, retention and deletion audit |
 | Backups | Procedure documented | Automate and restore-test |

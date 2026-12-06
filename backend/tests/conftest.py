@@ -1,6 +1,7 @@
 import os
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_skysense.db")
+os.environ.setdefault("REDIS_URL", "")
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -18,6 +19,10 @@ async def database():
     yield
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.drop_all)
+    # asyncpg connections are bound to the current event loop. Dispose the
+    # function-scoped pool before pytest-asyncio advances to the next loop.
+    await engine.dispose()
+
 
 @pytest.fixture
 async def client():
@@ -39,9 +44,15 @@ def weather_payload():
         },
         "daily": {
             "time": ["2026-01-01", "2026-01-02"],
-            "temperature_2m_min": [15.0, 16.0],
+            "temperature_2m_min": [-7.5, -6.0],
             "temperature_2m_max": [25.0, 26.0],
             "precipitation_sum": [0.0, 1.2],
+        },
+        "daily_units": {
+            "time": "iso8601",
+            "temperature_2m_min": "°C",
+            "temperature_2m_max": "°C",
+            "precipitation_sum": "mm",
         },
         "provenance": {
             "provider": "Open-Meteo",

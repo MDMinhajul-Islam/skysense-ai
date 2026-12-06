@@ -16,17 +16,19 @@ Statuses: **Verified**, **Partial**, **Not implemented**.
 | 3D atmosphere/globe | Verified with fallback | Route/browser audit; semantic globe image and Leaflet alternative | WebGL availability varies by browser/GPU |
 | Record create/read/list/update/delete | Verified | Contract tests and real PostgreSQL restart test | Server-authoritative refresh on update |
 | Search/sort/pagination | Verified | API contracts and records workspace | No optimistic concurrency/version field |
-| JSON/CSV/XML/Markdown/XLSX/PDF | Verified | Six-format API and live export checks | Formula injection covered for CSV/XLSX |
+| JSON/CSV/XML/Markdown/XLSX/PDF | Verified | Six-format API checks preserve `-7.5`; XLSX stays numeric; XML contains named/unit-bearing measurements | Formula-like strings are neutralized without changing real negative numbers; Unicode filenames use RFC 5987 |
 | Guest isolation | Verified | UUID enforcement and cross-guest 404 tests | Browser UUID is not equivalent to account authentication |
 | Registration/login/profile API | Verified foundation | Duplicate/wrong-password/profile tests | No account UI or refresh-token lifecycle |
-| Activity scoring | Verified | Risk-band, bounds, success and provider-failure tests | Deterministic planning guidance only |
+| Activity scoring | Verified | Walking/cycling profile sensitivity, risk-band, bounds and provider-failure tests | Walking, running, cycling and hiking have explicit thresholds; deterministic guidance only |
 | Copilot | Verified deterministic fallback | Live response plus grounding/limitation tests | No LLM, tool calling, or memory |
 | Responsive layout | Verified available browser | 1440×900, 900×1024, 390×844 | Firefox/WebKit not executed |
 | Keyboard/accessibility semantics | Partial | Named controls, landmarks, dialog, live region, no overflow | No screen-reader or axe CI run |
 | Offline shell/service worker | Verified implementation | Versioned cache and network-first strategy | Weather/API responses are not claimed offline-live |
 | Docker Compose | Verified | Built images, migrations, health checks, HTTP 200 | Production orchestration/HA is out of scope |
-| CI | Verified configuration | Backend lint/test/coverage; frontend lint/type/test/build | Remote Actions result requires push |
-| Redis | Partial infrastructure | Healthy container | Application caching/rate limiting not wired |
+| CI | Verified configuration | PostgreSQL service, migration round trip, backend lint/test/coverage, frontend lint/type/test/build | Published Actions run is verified after push and recorded in the audit handoff |
+| Redis caching/rate limiting | Verified local integration | Connected readiness; first/second forecast false/true cache provenance; Redis cache/rate keys; 429 contract test | Fixed-window limiter fails open during transient Redis errors; production readiness becomes unhealthy when configured Redis is down |
 | Favorites | Not implemented | Model/migration only | No API or UI |
 | Notifications | Not implemented | UI placeholder only | No background delivery pipeline |
+| Account deletion | Not implemented | Source/route audit | No deletion endpoint or frontend flow |
+| Multi-destination comparison | Not implemented | Source/route audit | No comparison workflow |
 | LLM/agent orchestration | Not implemented | Explicit deterministic mode | Must not be presented as an autonomous AI agent |

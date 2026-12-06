@@ -10,8 +10,11 @@ flowchart TD
   API --> REC[Rule-based recommendation service]
   API --> DB[(PostgreSQL via SQLAlchemy)]
   WEATHER --> OM[Open-Meteo forecast / archive / AQ / geocoding]
-  API -. cache-ready .-> REDIS[(Redis)]
+  WEATHER --> REDIS[(Redis response cache)]
+  AUTH --> REDIS
+  API --> RATE[Fixed-window rate limiter]
+  RATE --> REDIS
 ```
 
-All external payloads are treated as untrusted data and normalized behind typed schemas. Guest requests require an opaque browser-generated ID; registered records are scoped to a validated user token.
+All external payloads are treated as untrusted data and normalized behind typed schemas. Guest requests require an opaque browser-generated ID; registered records are scoped to a validated user token. Redis failures degrade cache/rate enforcement safely, while configured Redis health is exposed by readiness so an orchestrator can stop routing production traffic.
 

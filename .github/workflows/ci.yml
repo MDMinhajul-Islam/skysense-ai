@@ -5,12 +5,30 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: skysense_test
+          POSTGRES_USER: skysense
+          POSTGRES_PASSWORD: skysense
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U skysense -d skysense_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://skysense:skysense@localhost:5432/skysense_test
+      REDIS_URL: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r backend/requirements.txt
       - run: ruff check backend
+      - run: alembic upgrade head && alembic downgrade base && alembic upgrade head
+        working-directory: backend
       - run: pytest -q --cov=app --cov-report=term-missing --cov-fail-under=70
         working-directory: backend
   frontend:

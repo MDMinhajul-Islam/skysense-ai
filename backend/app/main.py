@@ -1,3 +1,4 @@
+import hashlib
 from uuid import uuid4
 
 import structlog
@@ -8,6 +9,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api import router
 from app.core.config import settings
+from app.core.redis_client import consume_rate_limit
 
 logger = structlog.get_logger()
 
@@ -21,6 +23,27 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                 status_code=413,
                 content={"detail": "Request body is too large", "request_id": request_id},
             )
+        rate_result: tuple[int, int] | None = None
+        if request.url.path.startswith(settings.api_prefix):
+            authorization = request.headers.get("authorization", "")
+            guest_id = request.headers.get("x-guest-id", "")
+            client_host = request.client.host if request.client else "unknown"
+            identity = authorization or guest_id or client_host
+            identity_hash = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
+            auth_scope = request.url.path.endswith(("/auth/login", "/auth/register"))
+            limit = settings.auth_rate_limit_requests if auth_scope else settings.rate_limit_requests
+            scope = "auth" if auth_scope else "api"
+            rate_result = await consume_rate_limit(
+                f"skysense:rate:{scope}:{identity_hash}",
+                limit,
+                settings.rate_limit_window_seconds,
+            )
+            if rate_result and rate_result[0] > limit:
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Rate limit exceeded", "request_id": request_id},
+                    headers={"Retry-After": str(rate_result[1]), "X-RateLimit-Limit": str(limit)},
+                )
         try:
             response = await call_next(request)
         except Exception:
@@ -32,6 +55,8 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if rate_result:
+            response.headers["X-RateLimit-Remaining"] = str(max(0, limit - rate_result[0]))
         if settings.environment.lower() in {"production", "prod"}:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response

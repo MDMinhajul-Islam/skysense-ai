@@ -12,7 +12,7 @@ def test_activity_score_covers_weather_risk_bands():
     unknown = activity_score({})
 
     assert good["score"] == 100 and good["rating"] == "good"
-    assert mixed["score"] == 38 and mixed["rating"] == "poor"
+    assert mixed["score"] == 57 and mixed["rating"] == "mixed"
     assert unknown["confidence"] == "low"
     assert all(0 <= result["score"] <= 100 for result in (good, mixed, unknown))
 
@@ -30,6 +30,18 @@ def test_fallback_answers_are_grounded_and_deterministic():
     assert "outdoor conditions score" in generic["answer"].lower()
     assert {umbrella["mode"], clothing["mode"], generic["mode"]} == {"deterministic_fallback"}
     assert umbrella["source"]["provider"] == "Open-Meteo"
+
+
+def test_activity_profiles_change_weather_sensitivity():
+    weather = {"temperature_2m": 20, "precipitation": 0, "wind_speed_10m": 31, "uv_index": 3}
+    walking = activity_score(weather, "walking")
+    cycling = activity_score(weather, "cycling")
+    unknown = activity_score(weather, "paragliding")
+
+    assert walking["score"] > cycling["score"]
+    assert walking["profile"] == "walking"
+    assert cycling["profile"] == "cycling"
+    assert unknown["profile"] == "general"
 
 
 async def test_intelligence_endpoints_return_source_and_limits(client, fake_provider):

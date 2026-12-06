@@ -79,6 +79,28 @@ async def test_historical_range_is_split_and_merged(monkeypatch):
     assert result["provenance"]["data_type"] == "historical_and_forecast"
 
 
+async def test_forecast_uses_cached_provider_payload(monkeypatch):
+    provider = OpenMeteoProvider()
+    cached_payload = {
+        "timezone": "Asia/Tokyo",
+        "current": {"temperature_2m": -2.5},
+        "daily": {"time": ["2026-01-01"], "temperature_2m_min": [-7.5]},
+        "daily_units": {"temperature_2m_min": "°C"},
+    }
+
+    async def cache_hit(_key):
+        return cached_payload
+
+    async def unexpected_write(*_args, **_kwargs):
+        raise AssertionError("cache hit must not be written again")
+
+    monkeypatch.setattr("app.services.weather.cache_get_json", cache_hit)
+    monkeypatch.setattr("app.services.weather.cache_set_json", unexpected_write)
+    result = await provider.forecast(35.68, 139.69, days=1)
+    assert result["current"]["temperature_2m"] == -2.5
+    assert result["provenance"]["cached"] is True
+
+
 async def test_historical_rejects_unsupported_future_range():
     provider = OpenMeteoProvider()
     today = datetime.now(timezone.utc).date()

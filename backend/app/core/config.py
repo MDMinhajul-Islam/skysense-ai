@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     llm_provider: str = "disabled"
     llm_api_key: str | None = None
     max_request_bytes: int = 1_048_576
+    weather_cache_ttl_seconds: int = Field(default=300, ge=30, le=3600)
+    archive_cache_ttl_seconds: int = Field(default=21_600, ge=300, le=86_400)
+    geocoding_cache_ttl_seconds: int = Field(default=86_400, ge=300, le=604_800)
+    rate_limit_requests: int = Field(default=120, ge=10, le=10_000)
+    auth_rate_limit_requests: int = Field(default=20, ge=5, le=1_000)
+    rate_limit_window_seconds: int = Field(default=60, ge=10, le=3_600)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

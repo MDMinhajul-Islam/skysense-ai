@@ -1,10 +1,13 @@
 import asyncio
+import hashlib
+import json
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 import httpx
 
 from app.core.config import settings
+from app.core.redis_client import cache_get_json, cache_set_json
 from app.schemas import Location
 
 
@@ -41,6 +44,11 @@ class OpenMeteoProvider:
         params = dict(params)
         if settings.open_meteo_api_key:
             params["apikey"] = settings.open_meteo_api_key
+        cache_material = json.dumps([url, sorted(params.items())], default=str, separators=(",", ":"))
+        cache_key = f"skysense:weather:{hashlib.sha256(cache_material.encode()).hexdigest()}"
+        cached = await cache_get_json(cache_key)
+        if cached is not None:
+            return {**cached, "__skysense_cache_hit__": True}
         last_error: str | None = None
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             for attempt in range(3):
@@ -67,6 +75,13 @@ class OpenMeteoProvider:
                                 reason = str(payload.get("reason", "Provider request failed"))[:200]
                                 raise WeatherProviderError(reason)
                             else:
+                                if "geocoding" in url:
+                                    ttl = settings.geocoding_cache_ttl_seconds
+                                elif "archive" in url:
+                                    ttl = settings.archive_cache_ttl_seconds
+                                else:
+                                    ttl = settings.weather_cache_ttl_seconds
+                                await cache_set_json(cache_key, payload, ttl)
                                 return payload
                     else:
                         last_error = f"HTTP {response.status_code}"
@@ -139,6 +154,10 @@ class OpenMeteoProvider:
             fetch(f"{settings.open_meteo_base_url}/v1/forecast", recent_start, end),
         )
         merged = {**archive}
+        merged["__skysense_cache_hit__"] = bool(
+            archive.pop("__skysense_cache_hit__", False)
+            or recent.pop("__skysense_cache_hit__", False)
+        )
         merged["daily_units"] = recent.get("daily_units", archive.get("daily_units", {}))
         merged["daily"] = self._merge_daily(archive.get("daily", {}), recent.get("daily", {}))
         return self._envelope(merged, "historical_and_forecast")
@@ -155,13 +174,15 @@ class OpenMeteoProvider:
         return self._envelope(data, "air_quality_forecast")
 
     def _envelope(self, data: dict[str, Any], data_type: str) -> dict[str, Any]:
+        data = dict(data)
+        cached = bool(data.pop("__skysense_cache_hit__", False))
         return {
             **data,
             "provenance": {
                 "provider": self.name,
                 "data_type": data_type,
                 "fetched_at": datetime.now(timezone.utc).isoformat(),
-                "cached": False,
+                "cached": cached,
                 "attribution": "Weather data by Open-Meteo.com",
             },
         }

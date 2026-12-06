@@ -20,6 +20,7 @@ SkySense's current “AI” layer is a deterministic, weather-grounded recommend
 | Clothing at cold temperature | Recommend warm layers | Pass |
 | Comfortable/dry/calm activity | High, bounded score with favorable factors | Pass |
 | Heat/rain/wind/high UV | Penalized, bounded score and explicit factors | Pass |
+| Same weather, different activity | Apply walking/cycling-specific wind thresholds | Pass |
 | Missing temperature | Low confidence | Pass |
 | Generic planning question | Return score/rating, limitations and provenance | Pass |
 | Injection-like wording | Treat text as a question; do not execute instructions | Pass |
@@ -35,4 +36,4 @@ SkySense's current “AI” layer is a deterministic, weather-grounded recommend
 
 ## Limitations and next step
 
-The current system cannot synthesize complex multi-day tradeoffs, cite official hazard alerts, remember preferences, or conduct tool-using planning. If an LLM is introduced, keep the deterministic path as fallback; enforce structured tool schemas, source citations, prompt-injection isolation, output validation, evaluation datasets, cost/latency budgets, and human confirmation for impactful actions.
+The current system cannot synthesize complex multi-day tradeoffs, cite official hazard alerts, remember preferences, or conduct tool-using planning. Activity profiles are explicit but still heuristic and do not model user fitness, terrain, altitude, health, equipment, or official warnings. If an LLM is introduced, keep the deterministic path as fallback; enforce structured tool schemas, source citations, prompt-injection isolation, output validation, evaluation datasets, cost/latency budgets, and human confirmation for impactful actions.
