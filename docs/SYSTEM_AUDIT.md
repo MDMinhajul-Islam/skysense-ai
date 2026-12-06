@@ -19,6 +19,7 @@ The product is suitable for assessment demonstration and continued engineering. 
 - Persistence: a live Open-Meteo-backed record survived a backend restart. A disposable real PostgreSQL database completed Alembic upgrade → downgrade → upgrade and finished at revision `0001` with four public tables.
 - Global weather: geocoding and forecasts succeeded for Dhaka, New York, São Paulo, Reykjavík, Nairobi, Dubai, Tokyo, Singapore, Sydney, Longyearbyen, and McMurdo coordinates.
 - Browser: eight routes were checked at desktop/tablet/mobile breakpoints; worldwide search and deterministic Copilot response worked; no JavaScript errors were recorded. Firefox/WebKit and screen-reader automation were not available in this run.
+- Published repository: commit `fb5921546efbf7bfcb0fdc5dbf8f464a3d637322` triggered GitHub Actions run `47715910910`; both the PostgreSQL-backed backend job and frontend job completed successfully.
 
 ## High-impact defects corrected
 
@@ -48,7 +49,7 @@ The product is suitable for assessment demonstration and continued engineering. 
 
 ## Independent finding disposition
 
-All 14 supplied findings were reconciled against source and execution evidence. Confirmed assessment blockers were corrected: type-aware spreadsheet protection, signed-number preservation in all exports, meaningful XML measurements, Unicode-safe downloads, stricter server-side location validation, structured update refresh failures, Redis integration, activity-specific profiles, PostgreSQL migration/restart verification, and expanded tests/CI. The remaining product gaps are recorded without inflation: Copilot is deterministic rather than LLM-powered; account endpoints have no complete frontend account workflow; notification delivery, workers, favorites, deletion UI, and multi-destination comparison are not implemented. Published GitHub Actions execution is recorded separately after the hardened commit is pushed.
+All 14 supplied findings were reconciled against source and execution evidence. Confirmed assessment blockers were corrected: type-aware spreadsheet protection, signed-number preservation in all exports, meaningful XML measurements, Unicode-safe downloads, stricter server-side location validation, structured update refresh failures, Redis integration, activity-specific profiles, PostgreSQL migration/restart verification, and expanded tests/CI. The remaining product gaps are recorded without inflation: Copilot is deterministic rather than LLM-powered; account endpoints have no complete frontend account workflow; notification delivery, workers, favorites, deletion UI, and multi-destination comparison are not implemented. The published GitHub Actions run passed for the exact hardened commit.
 
 ## Residual risk priorities
 

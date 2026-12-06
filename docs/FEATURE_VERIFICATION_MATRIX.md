@@ -25,7 +25,7 @@ Statuses: **Verified**, **Partial**, **Not implemented**.
 | Keyboard/accessibility semantics | Partial | Named controls, landmarks, dialog, live region, no overflow | No screen-reader or axe CI run |
 | Offline shell/service worker | Verified implementation | Versioned cache and network-first strategy | Weather/API responses are not claimed offline-live |
 | Docker Compose | Verified | Built images, migrations, health checks, HTTP 200 | Production orchestration/HA is out of scope |
-| CI | Verified configuration | PostgreSQL service, migration round trip, backend lint/test/coverage, frontend lint/type/test/build | Published Actions run is verified after push and recorded in the audit handoff |
+| CI | Verified published execution | GitHub Actions run `47715910910`: backend and frontend both succeeded for hardened commit `fb59215` | Backend uses PostgreSQL 17 and performs an Alembic round trip before tests |
 | Redis caching/rate limiting | Verified local integration | Connected readiness; first/second forecast false/true cache provenance; Redis cache/rate keys; 429 contract test | Fixed-window limiter fails open during transient Redis errors; production readiness becomes unhealthy when configured Redis is down |
 | Favorites | Not implemented | Model/migration only | No API or UI |
 | Notifications | Not implemented | UI placeholder only | No background delivery pipeline |
