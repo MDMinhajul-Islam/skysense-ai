@@ -17,11 +17,16 @@ export const api = {
   search: (q: string) => request<Location[]>(`/locations/search?q=${encodeURIComponent(q)}`),
   forecast: (location: Location, days = 7) => request<Weather>(`/weather/forecast?latitude=${location.latitude}&longitude=${location.longitude}&days=${days}`),
   airQuality: (location: Location) => request<Weather>(`/weather/air-quality?latitude=${location.latitude}&longitude=${location.longitude}`),
-  records: () => request<{items: WeatherRecord[]; total: number}>("/records"),
+  records: (options: {page?:number;pageSize?:number;search?:string;sort?:string}={}) => {
+    const params=new URLSearchParams({page:String(options.page??1),page_size:String(options.pageSize??10),sort:options.sort??"-created_at"});
+    if(options.search)params.set("search",options.search);
+    return request<{items: WeatherRecord[]; total: number;page:number;page_size:number}>(`/records?${params}`);
+  },
   createRecord: (body: {location: Location; start_date: string; end_date: string; title?: string}) => request<WeatherRecord>("/records", {method:"POST", body: JSON.stringify(body)}),
   updateRecord: (id: string, body: object) => request<WeatherRecord>(`/records/${id}`, {method:"PUT", body:JSON.stringify(body)}),
   deleteRecord: (id: string) => request<void>(`/records/${id}`, {method:"DELETE"}),
   copilot: (question: string, location: Location) => request<{answer:string; mode:string; limitations:string}>("/assistant", {method:"POST", body:JSON.stringify({question, location})}),
+  activity: (location: Location, activity="walking") => request<{score:number;rating:string;favorable_factors:string[];unfavorable_factors:string[];disclaimer:string}>(`/activities/recommendation?latitude=${location.latitude}&longitude=${location.longitude}&activity=${encodeURIComponent(activity)}`),
   exportUrl: (id: string, format: string) => `${API}/records/${id}/export?format=${format}`,
 };
 

@@ -9,14 +9,15 @@ SkySense is a responsive Next.js + FastAPI weather intelligence platform. It ret
 ## Core features
 
 - Debounced, disambiguated city search and browser GPS with denial handling
-- Current conditions, seven-day forecast, hourly/daily data and temperature chart
+- Adaptive procedural 3D weather scenes, interactive 3D globe and a resilient 2D map fallback
+- Current conditions, seven-day forecast, 72-hour analytics and source-aware summaries
 - Historical/recent date routing with honest data-type provenance
-- PostgreSQL-backed create, read, update, delete and bulk-delete APIs
+- PostgreSQL-backed record creation, search, sort, pagination, detail, refresh, delete and export workflows
 - Guest isolation plus registration/login JWT foundation
 - JSON, CSV, XML, Markdown, Excel and PDF exports with spreadsheet-injection protection
 - Open-Meteo air quality integration and Leaflet/OpenStreetMap map
 - Deterministic activity recommendations and weather-grounded Copilot fallback
-- Dark/light responsive interface, accessible states, PWA manifest and offline shell
+- Premium dark/light responsive shell, reduced-motion support, keyboard focus states, PWA manifest and offline shell
 - FastAPI OpenAPI docs, Alembic migration, Docker Compose, health checks and CI
 
 ## Quick start with Docker
@@ -45,7 +46,7 @@ For local SQLite development, set `DATABASE_URL=sqlite+aiosqlite:///./skysense.d
 
 ```powershell
 Push-Location backend; .\.venv\Scripts\python -m pytest -q; .\.venv\Scripts\ruff check .; Pop-Location
-Push-Location frontend; pnpm lint; pnpm typecheck; pnpm build; Pop-Location
+Push-Location frontend; pnpm test; pnpm lint; pnpm typecheck; pnpm build; Pop-Location
 docker compose config
 ```
 
@@ -80,6 +81,7 @@ Detailed design, API, security, testing, deployment, assessment mapping, and dem
 - Commercial provider agreements, production secrets, monitoring, backups, security penetration testing and legal review remain deployment-owner responsibilities.
 - Excel and PDF exporters are implemented; visual PDF/XLSX fixture verification should be expanded before high-volume production use.
 - Threshold notification delivery and background workers are documented production extensions, not represented as complete.
+- WebGL experiences progressively fall back to static atmosphere and Leaflet map views when graphics support is unavailable.
 
 ## License
 
