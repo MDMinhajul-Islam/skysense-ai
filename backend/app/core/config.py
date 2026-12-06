@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     open_meteo_commercial: bool = False
     llm_provider: str = "disabled"
     llm_api_key: str | None = None
+    max_request_bytes: int = 1_048_576
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -30,6 +31,15 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.startswith("["):
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        if self.environment.lower() in {"production", "prod"}:
+            if self.secret_key == "development-only-secret-key-change-me" or len(self.secret_key) < 32:
+                raise ValueError("Production SECRET_KEY must be unique and at least 32 characters")
+            if "*" in self.cors_origins:
+                raise ValueError("Wildcard CORS origins are not allowed in production")
+        return self
 
 
 @lru_cache

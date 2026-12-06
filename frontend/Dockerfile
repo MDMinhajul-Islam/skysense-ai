@@ -21,5 +21,5 @@ COPY --from=build --chown=nextjs:nextjs /app/package.json ./package.json
 COPY --from=build --chown=nextjs:nextjs /app/node_modules ./node_modules
 USER nextjs
 EXPOSE 3000
-CMD ["pnpm", "start"]
+CMD ["node", "node_modules/next/dist/bin/next", "start"]
 

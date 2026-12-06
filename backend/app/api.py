@@ -1,8 +1,11 @@
 import csv
 import io
 import json
+import re
 from datetime import date, datetime
+from typing import Annotated, Literal
 from uuid import UUID
+from xml.sax.saxutils import escape, quoteattr
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from openpyxl import Workbook
@@ -27,9 +30,31 @@ from app.schemas import (
     TokenResponse,
 )
 from app.services.recommendations import activity_score, fallback_answer
-from app.services.weather import WeatherProviderError, provider
+from app.services.weather import UnsupportedWeatherRange, WeatherProviderError, provider
 
 router = APIRouter()
+Latitude = Annotated[float, Query(ge=-90, le=90)]
+Longitude = Annotated[float, Query(ge=-180, le=180)]
+
+
+def _provider_http_error(exc: WeatherProviderError) -> HTTPException:
+    status_code = 422 if isinstance(exc, UnsupportedWeatherRange) else 502
+    return HTTPException(status_code=status_code, detail=str(exc))
+
+
+def _safe_filename(value: str) -> str:
+    clean = re.sub(r"[^a-z0-9._-]+", "-", value.lower()).strip("-.")[:80]
+    return clean or "weather"
+
+
+def _daily_value(daily: dict, field: str, index: int) -> object:
+    values = daily.get(field)
+    return values[index] if isinstance(values, list) and index < len(values) else ""
+
+
+def _safe_spreadsheet_cell(value: object) -> str:
+    text = str(value)
+    return f"'{text}" if text.lstrip().startswith(("=", "+", "-", "@")) else text
 
 
 @router.get("/health", tags=["system"])
@@ -52,26 +77,26 @@ async def search_locations(q: str = Query(min_length=2, max_length=120)) -> list
 
 
 @router.get("/locations/reverse", response_model=Location, tags=["weather"])
-async def reverse_location(latitude: float, longitude: float) -> Location:
+async def reverse_location(latitude: Latitude, longitude: Longitude) -> Location:
     return await provider.reverse_geocode(latitude, longitude)
 
 
 @router.get("/weather/current", tags=["weather"])
-async def current_weather(latitude: float, longitude: float) -> dict:
+async def current_weather(latitude: Latitude, longitude: Longitude) -> dict:
     return await forecast(latitude, longitude, 7)
 
 
 @router.get("/weather/forecast", tags=["weather"])
-async def forecast(latitude: float, longitude: float, days: int = Query(7, ge=1, le=16)) -> dict:
+async def forecast(latitude: Latitude, longitude: Longitude, days: int = Query(7, ge=1, le=16)) -> dict:
     try:
         return await provider.forecast(latitude, longitude, days)
     except WeatherProviderError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        raise _provider_http_error(exc) from exc
 
 
 @router.get("/weather/historical", tags=["weather"])
 async def historical(
-    latitude: float, longitude: float, start_date: date, end_date: date,
+    latitude: Latitude, longitude: Longitude, start_date: date, end_date: date,
     timezone: str = "auto",
 ) -> dict:
     if start_date > end_date or (end_date - start_date).days > 365:
@@ -80,15 +105,15 @@ async def historical(
     try:
         return await provider.historical(location, start_date, end_date)
     except WeatherProviderError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        raise _provider_http_error(exc) from exc
 
 
 @router.get("/weather/air-quality", tags=["weather"])
-async def air_quality(latitude: float, longitude: float) -> dict:
+async def air_quality(latitude: Latitude, longitude: Longitude) -> dict:
     try:
         return await provider.air_quality(latitude, longitude)
     except WeatherProviderError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        raise _provider_http_error(exc) from exc
 
 
 @router.post("/auth/register", response_model=TokenResponse, status_code=201, tags=["auth"])
@@ -130,7 +155,7 @@ async def create_record(
     try:
         data = await provider.historical(payload.location, payload.start_date, payload.end_date)
     except WeatherProviderError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        raise _provider_http_error(exc) from exc
     record = WeatherRecord(
         user_id=user_id, guest_id=guest_id, title=payload.title or f"{payload.location.name} weather",
         location_name=payload.location.name, country_code=payload.location.country_code,
@@ -151,7 +176,8 @@ async def create_record(
 async def list_records(
     owner: tuple[UUID | None, str | None] = Depends(identity), db: AsyncSession = Depends(get_db),
     page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
-    search: str | None = Query(default=None, max_length=100), sort: str = "-created_at",
+    search: str | None = Query(default=None, max_length=100),
+    sort: Literal["created_at", "-created_at", "updated_at", "-updated_at"] = "-created_at",
 ) -> RecordPage:
     query = _scope(select(WeatherRecord), *owner)
     count_query = _scope(select(func.count()).select_from(WeatherRecord), *owner)
@@ -189,7 +215,10 @@ async def update_record(
     start, end = payload.start_date or record.start_date, payload.end_date or record.end_date
     if start > end or (end - start).days > 365:
         raise HTTPException(status_code=422, detail="Invalid date range (maximum 366 days)")
-    data = await provider.historical(location, start, end)
+    try:
+        data = await provider.historical(location, start, end)
+    except WeatherProviderError as exc:
+        raise _provider_http_error(exc) from exc
     record.location_name, record.latitude, record.longitude = location.name, location.latitude, location.longitude
     record.country_code, record.timezone = location.country_code, data.get("timezone", location.timezone)
     record.start_date, record.end_date = start, end
@@ -225,7 +254,7 @@ async def export_record(
 ) -> Response:
     record = await _record_or_404(record_id, owner, db)
     payload = RecordRead.model_validate(record).model_dump(mode="json")
-    filename = f"skysense-{record.location_name.lower().replace(' ', '-')}-{record.start_date}"
+    filename = f"skysense-{_safe_filename(record.location_name)}-{record.start_date}"
     if format == "json":
         return Response(json.dumps(payload, indent=2), media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{filename}.json"'})
     daily = record.weather_data.get("daily", {})
@@ -235,7 +264,7 @@ async def export_record(
         writer = csv.DictWriter(output, fieldnames=fields)
         writer.writeheader()
         for index in range(len(daily.get("time", []))):
-            writer.writerow({field: str(daily[field][index]).lstrip("=+-@") if isinstance(daily.get(field), list) else "" for field in fields})
+            writer.writerow({field: _safe_spreadsheet_cell(_daily_value(daily, field, index)) for field in fields})
         return Response(output.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}.csv"'})
     if format == "xlsx":
         workbook = Workbook()
@@ -245,9 +274,7 @@ async def export_record(
         sheet.append(fields)
         for index in range(len(daily.get("time", []))):
             sheet.append([
-                str(daily[field][index]).lstrip("=+-@")
-                if isinstance(daily.get(field), list)
-                else ""
+                _safe_spreadsheet_cell(_daily_value(daily, field, index))
                 for field in fields
             ])
         sheet.freeze_panes = "A2"
@@ -282,9 +309,9 @@ async def export_record(
                 pdf.showPage()
                 y = height - 52
             pdf.drawString(48, y, str(day))
-            pdf.drawString(155, y, str(daily.get("temperature_2m_min", [""])[index]))
-            pdf.drawString(225, y, str(daily.get("temperature_2m_max", [""])[index]))
-            pdf.drawString(300, y, str(daily.get("precipitation_sum", [""])[index]))
+            pdf.drawString(155, y, str(_daily_value(daily, "temperature_2m_min", index)))
+            pdf.drawString(225, y, str(_daily_value(daily, "temperature_2m_max", index)))
+            pdf.drawString(300, y, str(_daily_value(daily, "precipitation_sum", index)))
         pdf.setFont("Helvetica-Oblique", 8)
         pdf.drawString(48, 30, "Generated by SkySense AI · Planning information, not a safety guarantee")
         pdf.save()
@@ -294,23 +321,33 @@ async def export_record(
             headers={"Content-Disposition": f'attachment; filename="{filename}.pdf"'},
         )
     if format == "xml":
-        rows = "".join(f"<day><date>{day}</date></day>" for day in daily.get("time", []))
-        body = f'<?xml version="1.0"?><weather-record provider="{record.provider}">{rows}</weather-record>'
+        rows = "".join(f"<day><date>{escape(str(day))}</date></day>" for day in daily.get("time", []))
+        body = f'<?xml version="1.0"?><weather-record provider={quoteattr(record.provider)}>{rows}</weather-record>'
         return Response(body, media_type="application/xml", headers={"Content-Disposition": f'attachment; filename="{filename}.xml"'})
     lines = [f"# {record.title}", "", f"- Location: {record.location_name}", f"- Period: {record.start_date} to {record.end_date}", f"- Provider: {record.provider}", "", "| Date | Min °C | Max °C | Precipitation mm |", "|---|---:|---:|---:|"]
     for i, day in enumerate(daily.get("time", [])):
-        lines.append(f"| {day} | {daily.get('temperature_2m_min', [''])[i]} | {daily.get('temperature_2m_max', [''])[i]} | {daily.get('precipitation_sum', [''])[i]} |")
+        lines.append(f"| {day} | {_daily_value(daily, 'temperature_2m_min', i)} | {_daily_value(daily, 'temperature_2m_max', i)} | {_daily_value(daily, 'precipitation_sum', i)} |")
     return Response("\n".join(lines), media_type="text/markdown", headers={"Content-Disposition": f'attachment; filename="{filename}.md"'})
 
 
 @router.post("/assistant", tags=["intelligence"])
 async def assistant(payload: CopilotRequest) -> dict:
-    weather = await provider.forecast(payload.location.latitude, payload.location.longitude, 7)
+    try:
+        weather = await provider.forecast(payload.location.latitude, payload.location.longitude, 7)
+    except WeatherProviderError as exc:
+        raise _provider_http_error(exc) from exc
     return fallback_answer(payload.question, weather)
 
 
 @router.get("/activities/recommendation", tags=["intelligence"])
-async def activity(latitude: float, longitude: float, activity: str = "walking") -> dict:
-    weather = await provider.forecast(latitude, longitude, 1)
+async def activity(
+    latitude: Latitude,
+    longitude: Longitude,
+    activity: str = Query("walking", min_length=2, max_length=40),
+) -> dict:
+    try:
+        weather = await provider.forecast(latitude, longitude, 1)
+    except WeatherProviderError as exc:
+        raise _provider_http_error(exc) from exc
     return {**activity_score(weather.get("current", {}), activity), "source": weather.get("provenance")}
 

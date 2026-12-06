@@ -27,3 +27,6 @@ async def test_guest_records_require_guest_id(client):
     response = await client.get("/api/v1/records")
     assert response.status_code == 400
 
+    response = await client.get("/api/v1/records", headers={"X-Guest-ID": "guessable"})
+    assert response.status_code == 400
+

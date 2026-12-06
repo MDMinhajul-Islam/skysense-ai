@@ -37,9 +37,10 @@ export default function RecordsPage(){
 
   const rows=useMemo(()=>records.data?.items??[],[records.data?.items]);
   const summary=useMemo(()=>({total:records.data?.total??0,locations:new Set(rows.map(row=>row.location_name)).size,last:rows[0]?.updated_at}),[records.data?.total,rows]);
-  const exportRecord=(record:WeatherRecord,format:string)=>{setExporting(null);window.open(api.exportUrl(record.id,format),"_blank","noopener,noreferrer");toast(`${format.toUpperCase()} export started`)};
+  const exportRecord=async(record:WeatherRecord,format:string)=>{setExporting(null);try{const {blob,filename}=await api.downloadRecord(record.id,format);const url=URL.createObjectURL(blob);const anchor=document.createElement("a");anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);toast(`${format.toUpperCase()} export downloaded`)}catch(error){toast(error instanceof Error?error.message:"Export failed","warn")}};
 
-  return <main className="page records-page">
+  return <div className="page records-page">
+    <h1 className="sr-only">Weather records</h1>
     <SectionHeading eyebrow="Historical workspace" title="Weather records" description="Build, refresh, inspect, and export trustworthy historical weather datasets." action={<Button onClick={()=>setCreating(true)}><Plus/>New record</Button>}/>
 
     <section className="record-stats" aria-label="Record summary">
@@ -74,7 +75,7 @@ export default function RecordsPage(){
     {editing&&<Modal title="Edit and refresh record" onClose={()=>setEditing(null)}><form className="record-editor" onSubmit={event=>{event.preventDefault();update.mutate(editing)}}><label>Title<input value={editing.title} onChange={event=>setEditing({...editing,title:event.target.value})} maxLength={120}/></label><div className="form-grid"><label>Start date<input type="date" value={editing.start_date} max={editing.end_date} onChange={event=>setEditing({...editing,start_date:event.target.value})}/></label><label>End date<input type="date" value={editing.end_date} min={editing.start_date} max={today} onChange={event=>setEditing({...editing,end_date:event.target.value})}/></label></div><label>Notes<textarea value={editing.notes??""} onChange={event=>setEditing({...editing,notes:event.target.value})} maxLength={2000} rows={5} placeholder="Add context for this dataset"/></label><p className="form-note">Saving re-fetches the archive range so this record stays aligned with its source.</p><div className="modal-actions"><Button type="button" variant="ghost" onClick={()=>setEditing(null)}>Cancel</Button><Button type="submit" disabled={update.isPending}><RefreshCw className={update.isPending?"spin":""}/>{update.isPending?"Refreshing…":"Save & refresh"}</Button></div></form></Modal>}
 
     {deleting&&<Modal title="Delete this record?" onClose={()=>setDeleting(null)} compact><div className="confirm-copy"><Trash2/><p><strong>{deleting.title}</strong> and its stored historical dataset will be permanently removed.</p></div><div className="modal-actions"><Button variant="ghost" onClick={()=>setDeleting(null)}>Keep record</Button><Button variant="danger" disabled={remove.isPending} onClick={()=>remove.mutate(deleting)}>{remove.isPending?"Deleting…":"Delete record"}</Button></div></Modal>}
-  </main>;
+  </div>;
 }
 
 function Modal({title,onClose,children,compact=false}:{title:string;onClose:()=>void;children:React.ReactNode;compact?:boolean}){return <div className="modal-backdrop" role="presentation" onMouseDown={event=>{if(event.currentTarget===event.target)onClose()}}><section className={`modal-card ${compact?"compact":""}`} role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><h2 id="modal-title">{title}</h2><button onClick={onClose} aria-label="Close dialog"><X/></button></header>{children}</section></div>}

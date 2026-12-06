@@ -32,7 +32,11 @@ async def identity(
 ) -> tuple[UUID | None, str | None]:
     if user:
         return user.id, None
-    if not x_guest_id or len(x_guest_id) < 8:
+    if not x_guest_id:
         raise HTTPException(status_code=400, detail="X-Guest-ID is required for guest records")
-    return None, x_guest_id
+    try:
+        guest_id = str(UUID(x_guest_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="X-Guest-ID must be a valid UUID") from exc
+    return None, guest_id
 

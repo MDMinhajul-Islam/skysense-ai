@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
@@ -8,6 +9,10 @@ from app.schemas import Location
 
 
 class WeatherProviderError(RuntimeError):
+    pass
+
+
+class UnsupportedWeatherRange(WeatherProviderError):
     pass
 
 
@@ -33,24 +38,43 @@ class OpenMeteoProvider:
         self.timeout = httpx.Timeout(12.0, connect=5.0)
 
     async def _get(self, url: str, params: dict[str, Any]) -> dict[str, Any]:
+        params = dict(params)
         if settings.open_meteo_api_key:
             params["apikey"] = settings.open_meteo_api_key
-        last_error: Exception | None = None
+        last_error: str | None = None
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             for attempt in range(3):
                 try:
                     response = await client.get(url, params=params)
-                    if response.status_code == 429 or response.status_code >= 500:
-                        if attempt < 2:
-                            continue
-                    response.raise_for_status()
-                    payload = response.json()
-                    if payload.get("error"):
-                        raise WeatherProviderError(payload.get("reason", "Provider request failed"))
-                    return payload
-                except (httpx.HTTPError, ValueError, WeatherProviderError) as exc:
-                    last_error = exc
-        raise WeatherProviderError(f"Weather provider unavailable: {last_error}")
+                except (httpx.TimeoutException, httpx.TransportError):
+                    last_error = "network failure"
+                else:
+                    if response.status_code not in {429} and response.status_code < 500:
+                        try:
+                            response.raise_for_status()
+                        except httpx.HTTPStatusError as exc:
+                            raise WeatherProviderError(
+                                f"Weather provider rejected the request ({exc.response.status_code})"
+                            ) from exc
+                        try:
+                            payload = response.json()
+                        except ValueError:
+                            last_error = "invalid JSON response"
+                        else:
+                            if not isinstance(payload, dict):
+                                last_error = "invalid response shape"
+                            elif payload.get("error"):
+                                reason = str(payload.get("reason", "Provider request failed"))[:200]
+                                raise WeatherProviderError(reason)
+                            else:
+                                return payload
+                    else:
+                        last_error = f"HTTP {response.status_code}"
+                if attempt < 2:
+                    await asyncio.sleep(0.2 * (2**attempt))
+        raise WeatherProviderError(
+            f"Weather provider is temporarily unavailable ({last_error or 'unknown failure'})"
+        )
 
     async def search_locations(self, query: str, count: int = 8) -> list[Location]:
         query = query.strip()[:120]
@@ -86,21 +110,38 @@ class OpenMeteoProvider:
 
     async def historical(self, location: Location, start: date, end: date) -> dict[str, Any]:
         today = datetime.now(timezone.utc).date()
-        if end >= today - timedelta(days=5):
-            url = f"{settings.open_meteo_base_url}/v1/forecast"
-            data_type = "forecast_or_recent"
-        else:
-            url = f"{settings.open_meteo_archive_url}/v1/archive"
-            data_type = "historical_reanalysis"
-        data = await self._get(
-            url,
-            {
-                "latitude": location.latitude, "longitude": location.longitude,
-                "start_date": start.isoformat(), "end_date": end.isoformat(),
-                "daily": DAILY_FIELDS, "timezone": location.timezone or "auto",
-            },
+        if end > today + timedelta(days=15):
+            raise UnsupportedWeatherRange("Daily forecasts are available at most 16 days ahead")
+        archive_end = today - timedelta(days=6)
+        recent_start = today - timedelta(days=5)
+        common = {
+            "latitude": location.latitude,
+            "longitude": location.longitude,
+            "daily": DAILY_FIELDS,
+            "timezone": location.timezone or "auto",
+        }
+
+        async def fetch(url: str, range_start: date, range_end: date) -> dict[str, Any]:
+            return await self._get(
+                url,
+                {**common, "start_date": range_start.isoformat(), "end_date": range_end.isoformat()},
+            )
+
+        if end <= archive_end:
+            data = await fetch(f"{settings.open_meteo_archive_url}/v1/archive", start, end)
+            return self._envelope(data, "historical_reanalysis")
+        if start >= recent_start:
+            data = await fetch(f"{settings.open_meteo_base_url}/v1/forecast", start, end)
+            return self._envelope(data, "forecast_or_recent")
+
+        archive, recent = await asyncio.gather(
+            fetch(f"{settings.open_meteo_archive_url}/v1/archive", start, archive_end),
+            fetch(f"{settings.open_meteo_base_url}/v1/forecast", recent_start, end),
         )
-        return self._envelope(data, data_type)
+        merged = {**archive}
+        merged["daily_units"] = recent.get("daily_units", archive.get("daily_units", {}))
+        merged["daily"] = self._merge_daily(archive.get("daily", {}), recent.get("daily", {}))
+        return self._envelope(merged, "historical_and_forecast")
 
     async def air_quality(self, latitude: float, longitude: float) -> dict[str, Any]:
         data = await self._get(
@@ -123,6 +164,14 @@ class OpenMeteoProvider:
                 "cached": False,
                 "attribution": "Weather data by Open-Meteo.com",
             },
+        }
+
+    @staticmethod
+    def _merge_daily(archive: dict[str, Any], recent: dict[str, Any]) -> dict[str, Any]:
+        fields = set(archive) | set(recent)
+        return {
+            field: [*(archive.get(field) or []), *(recent.get(field) or [])]
+            for field in fields
         }
 
 
