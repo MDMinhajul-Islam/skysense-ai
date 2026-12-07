@@ -34,11 +34,11 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@types/three": "0.187.0",
-    "@vitest/coverage-v8": "4.0.14",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "9.39.1",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
-    "vitest": "4.0.14"
+    "vitest": "4.1.12"
   }
 }

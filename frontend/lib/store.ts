@@ -16,9 +16,13 @@ export const defaultLocation: Location = {
 type AppState = {
   location: Location;
   unit: "metric" | "imperial";
+  theme: "system" | "light" | "dark";
+  reducedMotion: boolean;
   sidebarCollapsed: boolean;
   setLocation: (location: Location) => void;
   setUnit: (unit: "metric" | "imperial") => void;
+  setTheme: (theme: "system" | "light" | "dark") => void;
+  setReducedMotion: (reducedMotion: boolean) => void;
   toggleSidebar: () => void;
 };
 
@@ -27,9 +31,13 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       location: defaultLocation,
       unit: "metric",
+      theme: "system",
+      reducedMotion: false,
       sidebarCollapsed: false,
       setLocation: (location) => set({ location }),
       setUnit: (unit) => set({ unit }),
+      setTheme: (theme) => set({ theme }),
+      setReducedMotion: (reducedMotion) => set({ reducedMotion }),
       toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
     }),
     { name: "skysense-preferences" },

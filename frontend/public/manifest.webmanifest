@@ -1,13 +1,14 @@
 {
   "name": "SkySense AI",
   "short_name": "SkySense",
-  "description": "Weather intelligence for smarter decisions",
+  "description": "Source-aware atmospheric intelligence for smarter decisions",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08131d",
-  "theme_color": "#126bff",
+  "background_color": "#0b171c",
+  "theme_color": "#0b171c",
   "icons": [
-    {"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
+    {"src":"/icon-maskable.svg","sizes":"any","type":"image/svg+xml","purpose":"maskable"}
   ]
 }
 
