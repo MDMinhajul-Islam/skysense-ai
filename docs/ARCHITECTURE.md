@@ -8,6 +8,13 @@ flowchart TD
   API --> AUTH[JWT identity / guest scope]
   API --> WEATHER[Weather provider abstraction]
   API --> REC[Rule-based recommendation service]
+  API --> AGENT[Bounded AI orchestrator]
+  AGENT --> LLM[Configurable model gateway]
+  AGENT --> TOOLS[Typed weather tool registry]
+  AGENT --> MEMORY[(Conversation memory)]
+  TOOLS --> WEATHER
+  TOOLS --> REC
+  TOOLS --> DB
   API --> DB[(PostgreSQL via SQLAlchemy)]
   WEATHER --> OM[Open-Meteo forecast / archive / AQ / geocoding]
   WEATHER --> REDIS[(Redis response cache)]

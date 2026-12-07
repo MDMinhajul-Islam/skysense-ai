@@ -56,3 +56,12 @@ The audit found and fixed a stale-shell deployment failure: the frontend contain
 - Pixel-diff visual baselines.
 - High-volume/load/soak tests and hostile DAST.
 - Managed-cloud failover, backup restore, and CDN/proxy behavior.
+
+## Advanced agentic regression addendum — 2026-12-08
+
+- Backend: Ruff clean; 33 tests passed against PostgreSQL 17; the deterministic 10-case agent evaluation scored 10/10 for scoped tool selection, argument validity, date resolution and language detection.
+- Database: migration `0002` completed upgrade, full downgrade and re-upgrade; a provider-grounded conversation and rolling summary survived backend restart.
+- Frontend: 20 tests across four files passed; ESLint and strict TypeScript passed; the Linux production image ran the full `pnpm check` and generated 12 static routes.
+- Runtime: a real Open-Meteo Banglish SSE request emitted one accepted event, bounded forecast/activity/window tools, structured/evidence/partial events, 57 evidence objects and a grounded completion.
+- Browser: the available in-app browser rendered deterministic-mode disclosure, a Tokyo `82/100` cycling card with 34 evidence items, responsive mobile/desktop layouts, and a Dhaka/London comparison table. The only console message was the known non-blocking Three.js deprecation warning.
+- Blocked: no approved model credentials or local model were present, so no real LLM output was executed or scored.

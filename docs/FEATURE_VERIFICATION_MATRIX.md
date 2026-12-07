@@ -12,16 +12,21 @@ Statuses: **Verified**, **Partial**, **Not implemented**.
 | Historical/recent/mixed ranges | Verified | Archive, recent, split/merged, supported future, rejected future | Data type distinguishes each source mode |
 | Air quality | Verified | API contract and live dashboard | Informational, not a health guarantee |
 | Analytics | Verified | Build, responsive route audit, shared unit conversion | Automated chart component coverage remains limited |
-| Planner | Verified | Build, supported-horizon behavior, units | No fabricated long-range forecast |
+| Planner | Verified implementation | Supported-horizon behavior, units and multi-destination table | No fabricated long-range forecast or non-weather travel claims |
 | 3D atmosphere/globe | Verified with fallback | Route/browser audit; semantic globe image and Leaflet alternative | WebGL availability varies by browser/GPU |
 | Record create/read/list/update/delete | Verified | Contract tests and real PostgreSQL restart test | Server-authoritative refresh on update |
 | Search/sort/pagination | Verified | API contracts and records workspace | No optimistic concurrency/version field |
 | JSON/CSV/XML/Markdown/XLSX/PDF | Verified | Six-format API checks preserve `-7.5`; XLSX stays numeric; XML contains named/unit-bearing measurements | Formula-like strings are neutralized without changing real negative numbers; Unicode filenames use RFC 5987 |
 | Guest isolation | Verified | UUID enforcement and cross-guest 404 tests | Browser UUID is not equivalent to account authentication |
 | Registration/login/profile API | Verified foundation | Duplicate/wrong-password/profile tests | No account UI or refresh-token lifecycle |
-| Activity scoring | Verified | Walking/cycling profile sensitivity, risk-band, bounds and provider-failure tests | Walking, running, cycling and hiking have explicit thresholds; deterministic guidance only |
-| Copilot | Verified deterministic fallback | Live response plus grounding/limitation tests | No LLM, tool calling, or memory |
-| Responsive layout | Verified available browser | 1440×900, 900×1024, 390×844 | Firefox/WebKit not executed |
+| Activity scoring | Verified | Profile sensitivity, bounded scoring and provider-failure tests | Ten explicit profiles, missing-data confidence and hourly candidate windows; planning heuristic only |
+| Copilot deterministic mode | Verified | Grounded response, evidence, fallback and multilingual cases | Works without model credentials |
+| LLM gateway | Implemented; live verification blocked | Mocked OpenAI-compatible, Gemini and Ollama tool-call contracts | No local provider/model/key is configured; no real model output claimed |
+| Bounded agent orchestration | Verified deterministic + mocked model | Allowlist, Pydantic arguments, parallel execution, deduplication, budgets, grounded-number rejection | Custom orchestrator; no unbounded loop or hidden reasoning exposure |
+| Conversation memory | Verified | PostgreSQL models/migration; create/list/read/delete and cross-guest tests; provider-grounded messages and summary survived backend restart | 30-day configurable retention; no account management UI |
+| Structured SSE | Verified automated + live provider | Typed workflow events, client parser, interrupted-stream failure; live Banglish workflow emitted one accepted event and grounded completion | Provider token deltas are not directly forwarded |
+| Multilingual | Partial | Bangla/Banglish detection and deterministic prefix; model path preserves requested language | Rich multilingual generation requires a configured capable model |
+| Responsive layout | Verified available browser | Default mobile viewport and 1440×900 agent/planner audit; earlier 900×1024 and 390×844 route audit | Firefox/WebKit not executed |
 | Keyboard/accessibility semantics | Partial | Named controls, landmarks, dialog, live region, no overflow | No screen-reader or axe CI run |
 | Offline shell/service worker | Verified implementation | Versioned cache and network-first strategy | Weather/API responses are not claimed offline-live |
 | Docker Compose | Verified | Built images, migrations, health checks, HTTP 200 | Production orchestration/HA is out of scope |
@@ -30,5 +35,5 @@ Statuses: **Verified**, **Partial**, **Not implemented**.
 | Favorites | Not implemented | Model/migration only | No API or UI |
 | Notifications | Not implemented | UI placeholder only | No background delivery pipeline |
 | Account deletion | Not implemented | Source/route audit | No deletion endpoint or frontend flow |
-| Multi-destination comparison | Not implemented | Source/route audit | No comparison workflow |
-| LLM/agent orchestration | Not implemented | Explicit deterministic mode | Must not be presented as an autonomous AI agent |
+| Multi-destination comparison | Verified implementation | Parallel 2–5 location tool, structured comparison and Copilot/Planner UI | Rankings require explicit user criteria |
+| Travel intelligence | Verified deterministic implementation | Weather-only destination, itinerary and packing blocks | Does not provide schedules, prices, lodging or availability |

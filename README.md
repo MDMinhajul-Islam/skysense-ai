@@ -16,7 +16,10 @@ SkySense is a responsive Next.js + FastAPI weather intelligence platform. It ret
 - Guest isolation plus registration/login JWT foundation
 - JSON, CSV, XML, Markdown, Excel and PDF exports with spreadsheet-injection protection
 - Open-Meteo air quality integration and Leaflet/OpenStreetMap map
-- Deterministic activity recommendations and weather-grounded Copilot fallback
+- Provider-independent LLM gateway for OpenAI-compatible, Groq, Gemini and optional Ollama endpoints
+- Bounded tool-calling agent with measurement evidence, numerical grounding checks and deterministic fallback
+- PostgreSQL conversation memory, typed SSE, cancellation, multi-location comparison and weather-only travel planning
+- Ten deterministic activity profiles with confidence, missing data and favorable hourly windows
 - Premium dark/light responsive shell, reduced-motion support, keyboard focus states, PWA manifest and offline shell
 - FastAPI OpenAPI docs, Alembic migration, Docker Compose, health checks and CI
 
@@ -60,6 +63,8 @@ Invoke-RestMethod 'https://api.open-meteo.com/v1/forecast?latitude=23.81&longitu
 
 See [.env.example](.env.example). Server-only secrets are `SECRET_KEY`, `OPEN_METEO_API_KEY`, `LLM_API_KEY`, database and Redis credentials. Only values prefixed with `NEXT_PUBLIC_` reach browsers.
 
+The default `LLM_PROVIDER=disabled` mode is fully usable and never needs a paid AI service. To enable a model, configure a provider, a current tool-capable model ID and its server-side credentials. Explicit fallback routing uses separate `LLM_FALLBACK_*` variables; SkySense never silently sends private content to an undeclared provider. See [AI provider setup](docs/AI_PROVIDER_SETUP.md).
+
 The public Open-Meteo API is intended for evaluation/non-commercial use with attribution. Before commercial launch, configure a licensed customer endpoint/API key or review self-hosting. OpenStreetMap tile infrastructure must also be replaced or approved for expected production traffic.
 
 ## Architecture
@@ -71,12 +76,16 @@ flowchart LR
   F --> P[(PostgreSQL)]
   F --> R[(Redis cache)]
   F --> O[Open-Meteo APIs]
+  F --> A[Bounded agent + typed tools]
+  A --> L[Optional configured LLM]
+  A --> P
+  A --> R
   N --> M[Configurable map tiles]
 ```
 
 Detailed design, API, security, testing, deployment, assessment mapping, and demo instructions are in [`docs/`](docs/).
 
-Start with the evidence-backed [system audit](docs/SYSTEM_AUDIT.md), [feature matrix](docs/FEATURE_VERIFICATION_MATRIX.md), [regression report](docs/REGRESSION_TEST_REPORT.md), [API report](docs/API_VERIFICATION_REPORT.md), and [AI evaluation](docs/AI_EVALUATION_REPORT.md).
+Start with the evidence-backed [system audit](docs/SYSTEM_AUDIT.md), [AI architecture](docs/AI_ARCHITECTURE.md), [agent orchestration](docs/AGENT_ORCHESTRATION.md), [tool registry](docs/AI_TOOL_REGISTRY.md), [provider setup](docs/AI_PROVIDER_SETUP.md), [feature matrix](docs/FEATURE_VERIFICATION_MATRIX.md), and [AI evaluation](docs/AI_EVALUATION_REPORT.md).
 
 ## Known limits
 
@@ -84,6 +93,7 @@ Start with the evidence-backed [system audit](docs/SYSTEM_AUDIT.md), [feature ma
 - Excel and PDF exporters are implemented; visual PDF/XLSX fixture verification should be expanded before high-volume production use.
 - Threshold notification delivery and background workers are documented production extensions, not represented as complete.
 - WebGL experiences progressively fall back to static atmosphere and Leaflet map views when graphics support is unavailable.
+- No real model was configured during the Advanced Agentic AI implementation. Deterministic and mocked adapter evidence must not be confused with live-model quality verification.
 
 ## License
 

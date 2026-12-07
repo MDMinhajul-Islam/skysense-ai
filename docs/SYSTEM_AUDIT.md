@@ -62,3 +62,11 @@ All 14 supplied findings were reconciled against source and execution evidence. 
 ## PM Accelerator context
 
 PM Accelerator describes itself as a product-management career resource and training/coaching service for people entering or advancing in product roles, with programs covering portfolio work, interview practice, referrals, and leadership progression. SkySense is an independent technical-assessment project and is not owned, sponsored, operated, or endorsed by PM Accelerator. Source: [official PM Accelerator FAQ](https://www.pmaccelerator.io/faq).
+
+## Advanced agentic upgrade addendum — 2026-12-08
+
+The earlier truth table is superseded for agent capabilities by this verified addendum. SkySense now has a provider-independent LLM gateway, 12 typed allowlisted tools, bounded orchestration, deterministic recovery, numerical grounding, structured SSE, PostgreSQL conversation memory, ten activity profiles, multi-destination comparison and weather-only travel blocks. The deterministic recommendations service remains the credential-free fallback.
+
+Verification evidence: 33 tests passed against disposable PostgreSQL 17; Alembic completed base → `0002` → base → `0002`; a two-message provider-grounded conversation survived backend restart; Redis contained weather-cache and distributed API/AI limit keys; 20 frontend tests passed; the production build stage completed `pnpm check` and generated 12 routes; the 10-case deterministic agent corpus scored 100% on its scoped tool/argument/date/language checks. Live SSE and browser workflows completed against Open-Meteo.
+
+No real model was configured (`LLM_PROVIDER=disabled`, no model ID or key), so live-model behavior, quality, latency and cost remain blocked and are not claimed. OpenAI-compatible/Groq, Gemini and Ollama adapters are contract-tested with controlled HTTP fixtures only.
