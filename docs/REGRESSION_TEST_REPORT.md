@@ -65,3 +65,4 @@ The audit found and fixed a stale-shell deployment failure: the frontend contain
 - Runtime: a real Open-Meteo Banglish SSE request emitted one accepted event, bounded forecast/activity/window tools, structured/evidence/partial events, 57 evidence objects and a grounded completion.
 - Browser: the available in-app browser rendered deterministic-mode disclosure, a Tokyo `82/100` cycling card with 34 evidence items, responsive mobile/desktop layouts, and a Dhaka/London comparison table. The only console message was the known non-blocking Three.js deprecation warning.
 - Blocked: no approved model credentials or local model were present, so no real LLM output was executed or scored.
+- Published verification: GitHub Actions run `47908696510` passed both jobs for exact agentic head `c7e5ba1f8076ee3ed14d044c9730567482c3e028`.

@@ -11,5 +11,5 @@
 | Backups | Procedure documented | Automate and restore-test |
 | Legal | Draft templates | Counsel approval and jurisdiction-specific terms |
 
-The local assessment verification gate passes. The agentic commit's published GitHub Actions result must be recorded after push; the earlier hardened baseline pipeline passed. Provider licensing, security review, cross-browser/accessibility automation and operational controls remain before commercial launch. SkySense is not represented as commercially certified.
+The local assessment verification gate and published agentic GitHub Actions run `47908696510` pass. Provider licensing, security review, cross-browser/accessibility automation and operational controls remain before commercial launch. SkySense is not represented as commercially certified.
 

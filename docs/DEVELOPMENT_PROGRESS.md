@@ -26,5 +26,5 @@ Last updated: 2026-12-08 (Asia/Dhaka)
 
 ## Publication status
 
-The correct origin is configured for `MDMinhajul-Islam/skysense-ai`. The pre-agentic baseline was published at `a24c5d6`; Advanced Agentic AI changes remain local until final secret scan, commits, push and remote Actions verification complete.
+The correct origin is configured for `MDMinhajul-Islam/skysense-ai`. Advanced Agentic AI was published through `c7e5ba1`; GitHub Actions run `47908696510` completed successfully for both PostgreSQL-backed backend and frontend jobs. This evidence update is the final docs-only commit.
 

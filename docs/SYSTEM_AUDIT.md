@@ -70,3 +70,5 @@ The earlier truth table is superseded for agent capabilities by this verified ad
 Verification evidence: 33 tests passed against disposable PostgreSQL 17; Alembic completed base → `0002` → base → `0002`; a two-message provider-grounded conversation survived backend restart; Redis contained weather-cache and distributed API/AI limit keys; 20 frontend tests passed; the production build stage completed `pnpm check` and generated 12 routes; the 10-case deterministic agent corpus scored 100% on its scoped tool/argument/date/language checks. Live SSE and browser workflows completed against Open-Meteo.
 
 No real model was configured (`LLM_PROVIDER=disabled`, no model ID or key), so live-model behavior, quality, latency and cost remain blocked and are not claimed. OpenAI-compatible/Groq, Gemini and Ollama adapters are contract-tested with controlled HTTP fixtures only.
+
+Published verification: GitHub Actions run `47908696510` passed its PostgreSQL-backed backend and frontend jobs for exact agentic head `c7e5ba1f8076ee3ed14d044c9730567482c3e028`.
