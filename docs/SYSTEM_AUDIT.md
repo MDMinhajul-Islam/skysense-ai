@@ -73,4 +73,4 @@ Verification evidence: 33 tests passed against disposable PostgreSQL 17; Alembic
 
 No real model was configured (`LLM_PROVIDER=disabled`, no model ID or key), so live-model behavior, quality, latency and cost remain blocked and are not claimed. OpenAI-compatible/Groq, Gemini and Ollama adapters are contract-tested with controlled HTTP fixtures only.
 
-Published verification: GitHub Actions run `47908696510` passed its PostgreSQL-backed backend and frontend jobs for exact agentic head `c7e5ba1f8076ee3ed14d044c9730567482c3e028`.
+Published verification: agentic run `47908696510` passed the earlier agent head. Final design implementation commit `2f3815918fb1b7d85ae04678c7604e98881953a8` passed its PostgreSQL-backed backend and frontend jobs in GitHub Actions run `47928119614`.

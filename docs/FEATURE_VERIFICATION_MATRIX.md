@@ -32,7 +32,7 @@ Final design-release note: the rendered application was rechecked at 1440, 1280,
 | Keyboard/accessibility semantics | Partial | Named controls, landmarks, dialog, live region, no overflow | No screen-reader or axe CI run |
 | Offline shell/service worker | Verified implementation | Versioned cache and network-first strategy | Weather/API responses are not claimed offline-live |
 | Docker Compose | Verified | Built images, migrations, health checks, HTTP 200 | Production orchestration/HA is out of scope |
-| CI | Verified published execution | GitHub Actions run `47908696510`: backend and frontend both succeeded for agentic commit `c7e5ba1` | Backend uses PostgreSQL 17, performs an Alembic round trip, runs 33 tests plus the agent evaluation; frontend runs lint, strict types, 20-test coverage and production build |
+| CI | Verified published execution | Final design implementation commit `2f38159` passed both jobs in GitHub Actions run `47928119614` | Backend uses PostgreSQL 17, performs an Alembic round trip, runs 33 tests plus the agent evaluation; frontend runs lint, strict types, 20-test coverage and production build |
 | Redis caching/rate limiting | Verified local integration | Connected readiness; first/second forecast false/true cache provenance; Redis cache/rate keys; 429 contract test | Fixed-window limiter fails open during transient Redis errors; production readiness becomes unhealthy when configured Redis is down |
 | Favorites | Not implemented | Model/migration only | No API or UI |
 | Notifications | Not implemented | Misleading UI placeholder removed | No background delivery pipeline or external delivery claim |
