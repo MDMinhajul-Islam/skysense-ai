@@ -28,6 +28,7 @@ class User(TimestampMixin, Base):
     display_name: Mapped[str] = mapped_column(String(100))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     records: Mapped[list["WeatherRecord"]] = relationship(cascade="all, delete-orphan")
+    conversations: Mapped[list["Conversation"]] = relationship(cascade="all, delete-orphan")
 
 
 class WeatherRecord(TimestampMixin, Base):
@@ -58,4 +59,34 @@ class Favorite(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(180))
     latitude: Mapped[float] = mapped_column(Float)
     longitude: Mapped[float] = mapped_column(Float)
+
+
+class Conversation(TimestampMixin, Base):
+    __tablename__ = "conversations"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    guest_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    title: Mapped[str] = mapped_column(String(120), default="New weather conversation")
+    summary: Mapped[str | None] = mapped_column(Text)
+    recent_context: Mapped[dict] = mapped_column(JSON, default=dict)
+    messages: Mapped[list["ConversationMessage"]] = relationship(
+        cascade="all, delete-orphan", order_by="ConversationMessage.created_at"
+    )
+
+
+class ConversationMessage(Base):
+    __tablename__ = "conversation_messages"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
+    )
+    role: Mapped[str] = mapped_column(String(20))
+    content: Mapped[str] = mapped_column(Text)
+    mode: Mapped[str | None] = mapped_column(String(40))
+    structured_content: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True
+    )
 

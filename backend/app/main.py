@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.ai.api import router as ai_router
 from app.api import router
 from app.core.config import settings
 from app.core.redis_client import consume_rate_limit
@@ -31,8 +32,9 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             identity = authorization or guest_id or client_host
             identity_hash = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
             auth_scope = request.url.path.endswith(("/auth/login", "/auth/register"))
-            limit = settings.auth_rate_limit_requests if auth_scope else settings.rate_limit_requests
-            scope = "auth" if auth_scope else "api"
+            ai_scope = "/ai/" in request.url.path or "/conversations" in request.url.path
+            limit = settings.auth_rate_limit_requests if auth_scope else settings.ai_rate_limit_requests if ai_scope else settings.rate_limit_requests
+            scope = "auth" if auth_scope else "ai" if ai_scope else "api"
             rate_result = await consume_rate_limit(
                 f"skysense:rate:{scope}:{identity_hash}",
                 limit,
@@ -72,6 +74,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Authorization", "Content-Type", "X-Guest-ID", "X-Request-ID"],
 )
 app.include_router(router, prefix=settings.api_prefix)
+app.include_router(ai_router, prefix=settings.api_prefix)
 
 
 @app.get("/", include_in_schema=False)

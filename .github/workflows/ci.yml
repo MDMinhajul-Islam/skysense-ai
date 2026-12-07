@@ -31,6 +31,8 @@ jobs:
         working-directory: backend
       - run: pytest -q --cov=app --cov-report=term-missing --cov-fail-under=70
         working-directory: backend
+      - run: python -m app.ai.evaluation.runner
+        working-directory: backend
   frontend:
     runs-on: ubuntu-latest
     steps:
