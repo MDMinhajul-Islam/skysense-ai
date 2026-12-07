@@ -2,6 +2,8 @@
 
 Evaluation date: 2026-12-08 (Asia/Dhaka)
 
+Final-release recheck: the Copilot continues to disclose **Deterministic fallback** in the running UI because `LLM_PROVIDER=disabled` and no model/key are configured. No live-model latency, quality, cost or tool-call result is claimed.
+
 ## Capability classification
 
 SkySense now contains a genuine provider-independent model gateway, typed tool calling, bounded orchestration, grounded structured responses, SSE, isolated conversation memory and deterministic fallback. The local environment has `LLM_PROVIDER=disabled`, no model ID and no API key; therefore no real hosted or local model response has been verified and no live-model quality percentage is claimed.

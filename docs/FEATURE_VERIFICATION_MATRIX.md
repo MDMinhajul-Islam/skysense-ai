@@ -2,6 +2,8 @@
 
 Statuses: **Verified**, **Partial**, **Not implemented**.
 
+Final design-release note: the rendered application was rechecked at 1440, 1280, 768, 390 and 320px. The shell now provides real theme/unit/reduced-motion preferences and removes the notification placeholder. Account and favorites foundations were not expanded because safe session/authorization work is P1; notification delivery is P2.
+
 | Product area | Status | Verification evidence | Notes |
 |---|---|---|---|
 | Landing/about/legal pages | Verified | Production build and route audit | Legal copy remains a review template |
@@ -26,14 +28,17 @@ Statuses: **Verified**, **Partial**, **Not implemented**.
 | Conversation memory | Verified | PostgreSQL models/migration; create/list/read/delete and cross-guest tests; provider-grounded messages and summary survived backend restart | 30-day configurable retention; no account management UI |
 | Structured SSE | Verified automated + live provider | Typed workflow events, client parser, interrupted-stream failure; live Banglish workflow emitted one accepted event and grounded completion | Provider token deltas are not directly forwarded |
 | Multilingual | Partial | Bangla/Banglish detection and deterministic prefix; model path preserves requested language | Rich multilingual generation requires a configured capable model |
-| Responsive layout | Verified available browser | Default mobile viewport and 1440×900 agent/planner audit; earlier 900×1024 and 390×844 route audit | Firefox/WebKit not executed |
+| Responsive layout | Verified available browser | Rendered route review and stored evidence at 1440, 1280, 768, 390 and 320px | Chromium/Edge available; Firefox/WebKit unavailable |
 | Keyboard/accessibility semantics | Partial | Named controls, landmarks, dialog, live region, no overflow | No screen-reader or axe CI run |
 | Offline shell/service worker | Verified implementation | Versioned cache and network-first strategy | Weather/API responses are not claimed offline-live |
 | Docker Compose | Verified | Built images, migrations, health checks, HTTP 200 | Production orchestration/HA is out of scope |
 | CI | Verified published execution | GitHub Actions run `47908696510`: backend and frontend both succeeded for agentic commit `c7e5ba1` | Backend uses PostgreSQL 17, performs an Alembic round trip, runs 33 tests plus the agent evaluation; frontend runs lint, strict types, 20-test coverage and production build |
 | Redis caching/rate limiting | Verified local integration | Connected readiness; first/second forecast false/true cache provenance; Redis cache/rate keys; 429 contract test | Fixed-window limiter fails open during transient Redis errors; production readiness becomes unhealthy when configured Redis is down |
 | Favorites | Not implemented | Model/migration only | No API or UI |
-| Notifications | Not implemented | UI placeholder only | No background delivery pipeline |
+| Notifications | Not implemented | Misleading UI placeholder removed | No background delivery pipeline or external delivery claim |
+| Brand/PWA identity | Verified | Original SVG horizon mark, favicon, maskable icon and manifest | SVG-first; raster store assets remain a commercial follow-up |
+| Preferences | Verified guest behavior | Persisted system/light/dark theme, metric/imperial units and reduced motion | No server-synced account preferences |
+| SEO public surfaces | Verified build | Metadata, social preview, JSON-LD, sitemap and robots exclusions | Production origin must set `NEXT_PUBLIC_SITE_URL` |
 | Account deletion | Not implemented | Source/route audit | No deletion endpoint or frontend flow |
 | Multi-destination comparison | Verified implementation | Parallel 2–5 location tool, structured comparison and Copilot/Planner UI | Rankings require explicit user criteria |
 | Travel intelligence | Verified deterministic implementation | Weather-only destination, itinerary and packing blocks | Does not provide schedules, prices, lodging or availability |

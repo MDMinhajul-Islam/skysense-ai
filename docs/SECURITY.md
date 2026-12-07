@@ -1,5 +1,7 @@
 # Security model
 
+Final release scan (2026-12-08): the initial `pnpm audit` found a critical development-server advisory in Vitest 4.0.14. Vitest and `@vitest/coverage-v8` were upgraded to 4.1.12; the follow-up audit reported **no known vulnerabilities** and all 20 frontend tests still passed. Ruff reported no backend source violations, and a high-confidence credential-pattern scan found no tracked secrets. These automated checks do not replace an independent production security review.
+
 - Argon2 password hashing and signed, expiring, issuer-validated PyJWT access tokens
 - Owner-scoped queries for every personal record operation
 - Pydantic validation, SQLAlchemy parameterization and bounded date/query inputs

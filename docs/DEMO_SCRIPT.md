@@ -1,4 +1,6 @@
-# 90-second demonstration script
+# 90–120 second demonstration script
+
+Start on the redesigned landing page so reviewers see the original Atmospheric Intelligence identity and live provider-backed preview before entering the application. Keep the Copilot mode disclosure visible and call it deterministic fallback unless a real model is configured after this release.
 
 1. **0:00–0:12** — Open the responsive dashboard. Point out Md. Minhajul Islam, Open-Meteo provenance and the PM Accelerator independence notice.
 2. **0:12–0:28** — Search “Dhaka,” select the disambiguated result, and show live temperature, humidity, wind, pressure, seven-day cards and chart.

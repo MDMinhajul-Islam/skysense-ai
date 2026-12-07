@@ -4,6 +4,8 @@
 
 SkySense is a responsive Next.js + FastAPI weather intelligence platform. It retrieves real weather data from Open-Meteo, presents current conditions and forecasts, persists weather ranges in PostgreSQL, and provides grounded planning guidance without requiring a paid LLM.
 
+The final assessment release introduces the original **Atmospheric Intelligence** identity, a source-first editorial landing page, refined dashboard and application shell, persistent light/dark/system and reduced-motion preferences, mobile-first Copilot/Records workflows, consistent PWA identity, and public-page SEO assets. See the [design audit](docs/DESIGN_AUDIT.md), [brand guide](docs/BRAND_GUIDELINES.md) and [final submission guide](docs/FINAL_SUBMISSION.md).
+
 > SkySense AI is an independent assessment project. PM Accelerator does not own, operate, sponsor, or endorse it.
 
 ## Core features

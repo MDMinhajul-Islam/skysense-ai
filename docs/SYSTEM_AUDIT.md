@@ -3,6 +3,8 @@
 Audit date: 2026-12-07 (Asia/Dhaka)  
 Scope: frontend, API, provider integration, PostgreSQL persistence, exports, deterministic intelligence, 3D/progressive enhancement, security, containers, CI, documentation, and repository hygiene.
 
+Final design addendum (2026-12-08): baseline `16d7bdc` is preserved by annotated tag `design-baseline-2026-12-08`. The Atmospheric Intelligence redesign corrected the confirmed mobile overflow, shell/accessibility, Copilot priority, records density, identity/PWA, misleading alert placeholder and SEO gaps while preserving weather/data behavior. Local final verification: 33 backend and 20 frontend tests passed; the Linux production Docker image compiled and prerendered 14 routes.
+
 ## Executive result
 
 SkySense is a functional, source-aware assessment product with a verified production build and Compose stack. The audit corrected provider error handling, historical-range routing, export safety, global unit conversion, mobile navigation, protected downloads, request/security controls, migration packaging, container startup, service-worker lifecycle, dependency vulnerabilities, and test/CI gaps.
@@ -12,7 +14,7 @@ The product is suitable for assessment demonstration and continued engineering. 
 ## Evidence summary
 
 - Backend: 24 tests passed against real PostgreSQL; Ruff clean; 75.20% statement coverage in the Python 3.12 production image.
-- Frontend: 15 tests passed; ESLint clean; strict TypeScript clean; 62.74% statement coverage; Next.js production build generated 11 application routes plus not-found.
+- Frontend baseline at the original audit: 15 tests passed with 62.74% statement coverage. Final design release: 20 tests passed; ESLint and strict TypeScript passed; the production build generated 14 routes including robots and sitemap.
 - Supply chain: `pnpm audit --prod` and Python 3.12 `pip-audit` both reported no known vulnerabilities after remediation.
 - Containers: PostgreSQL and Redis healthy; Alembic applied; backend healthy; frontend served HTTP 200 after the runtime-entrypoint fix.
 - Redis: readiness reported connected; the same provider request changed from uncached to cached; cache and distributed fixed-window rate-limit keys were observed.
@@ -45,7 +47,7 @@ The product is suitable for assessment demonstration and continued engineering. 
 
 - Complete: live/recent/historical weather, worldwide search, air quality, records CRUD, six exports, guest isolation, account API foundation, responsive product views, activity-specific scoring, deterministic Copilot, Redis cache/rate-limit integration, 3D globe with 2D fallback, Docker/CI configuration.
 - Partial: authentication has API/JWT support but no end-user sign-in UI; PWA is an offline shell, not offline weather; browser verification used the available Chromium-based in-app browser only.
-- Not implemented: LLM tool calling, autonomous agents, conversation persistence, favorites API/UI, push notification delivery, background workers, account deletion UI/API, multi-destination comparison, optimistic concurrency, automated visual regression, production observability/backups.
+- Baseline-only status (superseded by the agentic addendum below): LLM tool calling, conversation persistence and multi-destination comparison were not yet present. Still not implemented in the final release: favorites UI, push notification delivery, background workers, account deletion UI/API, automated visual regression and production observability/backups.
 
 ## Independent finding disposition
 
