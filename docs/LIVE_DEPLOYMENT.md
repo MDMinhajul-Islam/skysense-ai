@@ -45,7 +45,7 @@ Render provides `PORT`; the Docker entrypoint applies Alembic migrations and bin
 
 ## Deployment procedure
 
-1. Create the Neon project in a region close to the Render service. Copy the pooled PostgreSQL connection string, change its scheme to `postgresql+asyncpg`, and keep `sslmode=require`.
+1. Create the Neon project in a region close to the Render service. Use a Neon direct or asyncpg-compatible connection string, change its scheme to `postgresql+asyncpg`, and require TLS. The database adapter translates supported `sslmode` query values to asyncpg SSL settings.
 2. Create one Upstash Redis Free database in a nearby region and use its TLS `rediss://` endpoint.
 3. In Render, create a Blueprint from this repository's `main` branch. Supply `DATABASE_URL`, `REDIS_URL`, and the exact production `CORS_ORIGINS`; allow Render to generate `SECRET_KEY`.
 4. Confirm the first Render deploy reaches both `/api/v1/health` and `/api/v1/readiness`.
@@ -75,4 +75,13 @@ These free services do not provide the capacity, backups, support, or availabili
 
 ## Live verification
 
-Public browser, API, PostgreSQL restart-persistence, Redis cache, HTTPS, CORS, responsive-layout, and automatic-deployment results will be recorded here after the resources are provisioned and the assigned public URLs are tested.
+Verified on 2026-12-08 from a clean, unauthenticated browser/API session:
+
+- HTTPS frontend, FastAPI root, Swagger, `/api/v1/health`, and `/api/v1/readiness` were publicly reachable; readiness reported both database and Redis connected.
+- Worldwide Unicode search, current conditions, seven-day forecast, air quality, the 3D globe, and responsive navigation returned provider-backed data with provenance.
+- A guest record was created, read, updated, retained across a later browser session, and exported in JSON, CSV, XML, Markdown, XLSX, and PDF. Production persistence is Neon PostgreSQL, not the Render filesystem.
+- Repeating a forecast request produced Redis cache provenance (`cached: true`) after the initial miss; distributed limiting is wired to the same TLS Redis service.
+- Browser/API CORS succeeded only for the configured Vercel origin. Public HTTPS permits geolocation, but a successful physical GPS fix was not available in automation; permission-denial handling was verified.
+- Vercel and Render were connected to `main`. Published GitHub Actions run [48089766408](https://github.com/MDMinhajul-Islam/skysense-ai/actions/runs/48089766408) passed for deployment commit `2e45a79` before this documentation-finalization release.
+
+No live LLM credential was configured. The visible deterministic fallback is the verified Copilot mode.

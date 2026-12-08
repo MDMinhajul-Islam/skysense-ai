@@ -6,5 +6,7 @@ The final browser matrix covers 1440×900 desktop, 1280×800 laptop, 768×1024 t
 
 Final local results on 2026-12-08: 33 backend tests passed in the Python 3.12 container with the CI-equivalent `REDIS_URL=` test setting; 20 frontend Vitest tests passed; ESLint, strict TypeScript and the Linux production Docker build passed. A test run pointed at the live Redis service produced cross-event-loop fixture failures and is not the accepted CI-equivalent result.
 
+The latest published pre-finalization workflow, [run 48089766408](https://github.com/MDMinhajul-Islam/skysense-ai/actions/runs/48089766408), passed both the backend and frontend jobs for exact commit `2e45a79bf3fd245a228445bd1f28897d0fcd51d5`. The repository-finalization commit must receive its own passing workflow before it replaces that evidence.
+
 CI enforces at least 70% backend coverage and runs frontend coverage. Exact latest outcomes are recorded in `REGRESSION_TEST_REPORT.md`; never infer success from configured commands alone.
 

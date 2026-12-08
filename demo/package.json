@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "capture": "node scripts/capture.mjs",
+    "screenshots": "node scripts/capture-readme.mjs",
     "render": "node scripts/render.mjs",
     "verify": "node scripts/verify.mjs"
   },

@@ -66,3 +66,11 @@ The audit found and fixed a stale-shell deployment failure: the frontend contain
 - Browser: the available in-app browser rendered deterministic-mode disclosure, a Tokyo `82/100` cycling card with 34 evidence items, responsive mobile/desktop layouts, and a Dhaka/London comparison table. The only console message was the known non-blocking Three.js deprecation warning.
 - Blocked: no approved model credentials or local model were present, so no real LLM output was executed or scored.
 - Published verification: GitHub Actions run `47908696510` passed both jobs for exact agentic head `c7e5ba1f8076ee3ed14d044c9730567482c3e028`.
+
+## Public deployment addendum — 2026-12-08
+
+- The final deployment-fix commit `2e45a79bf3fd245a228445bd1f28897d0fcd51d5` passed both jobs in [GitHub Actions run 48089766408](https://github.com/MDMinhajul-Islam/skysense-ai/actions/runs/48089766408).
+- Public readiness reported PostgreSQL and Redis connected. Guest CRUD persisted in Neon across a later browser session, and a repeated forecast returned Redis cache-hit provenance.
+- The public browser exercised Unicode search, current conditions, seven-day forecast, globe, air quality, and all six export downloads over HTTPS.
+- GPS denial/error handling was verified; an actual physical-device position fix was not available in the automated browser.
+- The deployed Copilot accurately disclosed deterministic fallback mode. No live model execution was claimed or tested.
