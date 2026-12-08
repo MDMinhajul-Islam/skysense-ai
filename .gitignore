@@ -17,5 +17,9 @@ __pycache__/
 *.db
 *.sqlite3
 dist/
+demo/*.mp4
+demo/raw/
+demo/work/
+demo/.playwright/
 .DS_Store
 
