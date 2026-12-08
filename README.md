@@ -8,6 +8,14 @@ The final assessment release introduces the original **Atmospheric Intelligence*
 
 > SkySense AI is an independent assessment project. PM Accelerator does not own, operate, sponsor, or endorse it.
 
+## Live assessment deployment
+
+- **Weather application:** https://skysense-ai-beta.vercel.app
+- **Backend API:** https://skysense-ai-api.onrender.com
+- **Swagger API documentation:** https://skysense-ai-api.onrender.com/docs
+
+The assessment deployment uses Vercel Hobby, Render Free, Neon Free PostgreSQL, and Upstash Redis Free. Render can spin down after inactivity, so the first API request may have a cold-start delay.
+
 ## Core features
 
 - Debounced, disambiguated city search and browser GPS with denial handling

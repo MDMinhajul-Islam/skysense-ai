@@ -6,9 +6,9 @@ This document is the evidence record for the public assessment deployment. URLs 
 
 | Surface | Verified URL |
 | --- | --- |
-| Next.js frontend | Pending first public deployment |
-| FastAPI backend | Pending first public deployment |
-| OpenAPI documentation | Pending first public deployment |
+| Next.js frontend | https://skysense-ai-beta.vercel.app |
+| FastAPI backend | https://skysense-ai-api.onrender.com |
+| OpenAPI documentation | https://skysense-ai-api.onrender.com/docs |
 
 ## Hosting architecture
 
