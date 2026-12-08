@@ -8,5 +8,7 @@ Final local results on 2026-12-08: 33 backend tests passed in the Python 3.12 co
 
 The latest published pre-finalization workflow, [run 48089766408](https://github.com/MDMinhajul-Islam/skysense-ai/actions/runs/48089766408), passed both the backend and frontend jobs for exact commit `2e45a79bf3fd245a228445bd1f28897d0fcd51d5`. The repository-finalization commit must receive its own passing workflow before it replaces that evidence.
 
+Repository-finalization clean-clone results on 2026-12-08: a fresh clone of commit `014282e8e8b36e15060bece59f1bb74bcbda268c` built both Docker images from locked dependencies; the Linux frontend build passed `pnpm check`; readiness reported PostgreSQL and Redis connected; real Open-Meteo retrieval succeeded; and a provider-backed record survived a backend restart at Alembic revision `0002` before safe deletion. The mounted clean-clone backend suite passed 35 tests at 73.27% coverage with Ruff clean. A fresh manual frontend install passed 20 tests across four files with 56.94% statement, 48.93% branch, 34.48% function, and 53.08% line coverage. The first direct `docker compose exec backend pytest` attempt collected no tests because production images intentionally exclude `tests/`; the documented Docker-only command now mounts that directory read-only.
+
 CI enforces at least 70% backend coverage and runs frontend coverage. Exact latest outcomes are recorded in `REGRESSION_TEST_REPORT.md`; never infer success from configured commands alone.
 

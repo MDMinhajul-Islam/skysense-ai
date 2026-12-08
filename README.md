@@ -150,7 +150,7 @@ pnpm check
 pnpm exec vitest run --coverage
 ```
 
-`pnpm check` runs ESLint, strict TypeScript, and the production Next.js build. The latest published pre-finalization CI run passed both jobs for commit `2e45a79`; final repository changes are accepted only after their own workflow passes. Exact evidence and scope are in [docs/TESTING.md](docs/TESTING.md) and [docs/REGRESSION_TEST_REPORT.md](docs/REGRESSION_TEST_REPORT.md).
+`pnpm check` runs ESLint, strict TypeScript, and the production Next.js build. The 2026-12-08 clean-clone run passed 35 backend tests at 73.27% coverage, 20 frontend tests, Ruff, the locked dependency installs, and the Linux production build. The CI badge above reflects the current `main` workflow; exact evidence and scope are in [docs/TESTING.md](docs/TESTING.md) and [docs/REGRESSION_TEST_REPORT.md](docs/REGRESSION_TEST_REPORT.md).
 
 ## Deployment and operations
 

@@ -173,6 +173,16 @@ pnpm exec vitest run --coverage
 
 `pnpm check` includes lint, strict type checking, and the production build.
 
+Docker-only backend equivalent (run from the repository root while Compose is up):
+
+```sh
+docker compose run --rm -T -v ./backend/tests:/app/tests:ro -e REDIS_URL= backend \
+  python -m pytest -q --cov=app --cov-fail-under=70
+docker compose exec -T backend python -m ruff check .
+```
+
+The production frontend image already runs `pnpm check` during `docker compose build`. Vitest is a development suite; run `pnpm exec vitest run --coverage` after the manual locked install above.
+
 ## Troubleshooting
 
 | Symptom | Resolution |

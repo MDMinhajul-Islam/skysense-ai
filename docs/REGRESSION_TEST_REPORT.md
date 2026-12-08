@@ -74,3 +74,11 @@ The audit found and fixed a stale-shell deployment failure: the frontend contain
 - The public browser exercised Unicode search, current conditions, seven-day forecast, globe, air quality, and all six export downloads over HTTPS.
 - GPS denial/error handling was verified; an actual physical-device position fix was not available in the automated browser.
 - The deployed Copilot accurately disclosed deterministic fallback mode. No live model execution was claimed or tested.
+
+## Repository-finalization clean-clone addendum — 2026-12-08
+
+- Fresh public clone at `014282e8e8b36e15060bece59f1bb74bcbda268c`; no working-tree dependencies, hidden configuration, or production credentials were reused.
+- Docker Compose built Next.js and FastAPI from locked manifests. The Linux frontend image passed ESLint, strict TypeScript, and production prerendering for 15 routes/entries.
+- PostgreSQL 17, Redis 8, FastAPI, and Next.js became healthy. Open-Meteo returned real Reykjavík data; a historical record persisted across backend restart at migration `0002` and was deleted afterward.
+- Backend: 35 passed, 73.27% coverage, Ruff clean. Frontend: 20 passed; 56.94% statements, 48.93% branches, 34.48% functions, 53.08% lines.
+- The Windows working-tree build separately encountered an `EPERM` lock under `.next` after successful compile/type checking. The clean Linux image completed the same production build, so this remains a Windows filesystem/tooling limitation rather than a source failure.
