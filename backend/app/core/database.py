@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.config import settings
 
+
 def async_engine_configuration(database_url: str) -> tuple[URL, dict[str, Any]]:
     """Translate PostgreSQL URL options into the asyncpg connection API."""
     url = make_url(database_url)
