@@ -7,9 +7,6 @@ const pluginRuntime: "forceWorkerThreads" | "childProcesses" = process.platform 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: { optimizePackageImports: ["lucide-react", "recharts"], turbopackPluginRuntimeStrategy: pluginRuntime },
-  async rewrites() {
-    return [{ source: "/open-meteo/:path*", destination: "https://api.open-meteo.com/:path*" }];
-  },
   async headers() {
     return [{ source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
